@@ -8,9 +8,9 @@ import {
   onValue,
   Unsubscribe
 } from 'firebase/database'
-import { getFirebaseDb } from '@/utils/lib/firebaseConfig'
 
 import {
+  db,
   IPlayer,
   IBasePlayerProfile,
   PlayerRoleType,
@@ -23,11 +23,13 @@ import {
   PlayerRegisterSchemaType
 } from '@/utils'
 
+import { USERS_COLLECTION } from './collections'
+import { validatorsService } from './validators'
+
 // Coleção principal no RTDB
 
 export const usersService = {
   listenToAllUsers(callback: (users: IPlayer[]) => void): Unsubscribe {
-    const db = getFirebaseDb()
     const usersRef = ref(db, USERS_COLLECTION)
     return onValue(usersRef, (snapshot) => {
       const players: IPlayer[] = []
@@ -42,7 +44,6 @@ export const usersService = {
   },
 
   async getUserById(userId: string): Promise<IPlayer | null> {
-    const db = getFirebaseDb()
     const userRef = ref(db, `${USERS_COLLECTION}/${userId}`)
     const snapshot = await get(userRef)
     if (snapshot.exists()) {
@@ -51,8 +52,12 @@ export const usersService = {
     return null
   },
 
-  async registerUser(data: PlayerRegisterSchemaType): Promise<IPlayer> {
-    const db = getFirebaseDb()
+  async registerUser(data: PlayerRegisterSchemaType): Promise<IPlayer | null> {
+    const isNicknameInUse = await validatorsService.isUsernameInUse(
+      data.username
+    )
+    if (isNicknameInUse) return null
+
     const newUserRef = push(ref(db, USERS_COLLECTION))
     const now = Date.now()
 
@@ -104,7 +109,6 @@ export const usersService = {
   },
 
   async loginUser(data: PlayerLoginSchemaType): Promise<IPlayer | null> {
-    const db = getFirebaseDb()
     const usersRef = ref(db, USERS_COLLECTION)
     const snapshot = await get(usersRef)
     if (snapshot.exists()) {
@@ -122,13 +126,11 @@ export const usersService = {
   },
 
   async updateUser(userId: string, data: Partial<IPlayer>): Promise<void> {
-    const db = getFirebaseDb()
     const userRef = ref(db, `${USERS_COLLECTION}/${userId}`)
     await update(userRef, data)
   },
 
   async deleteUser(userId: string): Promise<void> {
-    const db = getFirebaseDb()
     const userRef = ref(db, `${USERS_COLLECTION}/${userId}`)
     await remove(userRef)
   }

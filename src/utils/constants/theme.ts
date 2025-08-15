@@ -5,14 +5,19 @@ export const theme = {
       secondary: '#7B5E3B'
     },
     semantic: {
-      danger: '#A13D2D',
+      danger: '#dd5945ff',
       success: '#3F6B44',
       warning: '#C89B3C'
     },
     text: {
-      primary: '#F4EEDC',
+      brand: '#3a2e26ff',
+      primary: '#ede8d1ff',
       secondary: '#D3C6A3',
       contrast: '#241A0E'
+    },
+    button: {
+      active: '#e3e7e1',
+      inactive: '#3a2e26ff'
     },
     rarity: {
       common: '#9A9A9A',
@@ -30,6 +35,7 @@ export const theme = {
 
   typography: {
     family: {
+      brand: "'Pirata One', system-ui",
       title: "'Fondamento', cursive",
       body: "'Lexend', sans-serif"
     },
@@ -39,13 +45,13 @@ export const theme = {
       base: '1rem',
       lg: '1.125rem',
       xl: '1.25rem',
-      '2xl': '1.5rem'
+      '2xl': '2.5rem'
     },
     weight: {
       thin: 100,
       extraLight: 200,
       light: 300,
-      regulat: 400,
+      regular: 400,
       medium: 500,
       semiBold: 600,
       bold: 700,

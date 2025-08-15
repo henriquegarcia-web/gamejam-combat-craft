@@ -4,7 +4,7 @@ export * from './functions/masks'
 export * from './functions/validators'
 export * from './functions/firebaseTranslateErrors'
 
-export * from './lib/firebaseConfig'
+export * from './lib/firebase'
 
 export * from './schemas/users'
 
