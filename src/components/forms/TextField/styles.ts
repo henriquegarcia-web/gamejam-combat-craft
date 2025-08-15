@@ -38,7 +38,7 @@ export const InputShell = styled(SpriteBackground)<{
   ${({ $disabled }) =>
     $disabled &&
     css`
-      opacity: 0.6;
+      opacity: 0.75;
       pointer-events: none;
     `}
 

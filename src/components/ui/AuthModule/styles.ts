@@ -1,4 +1,4 @@
-import styled from 'styled-components'
+import styled, { css } from 'styled-components'
 import { SpriteBackground, ScreenFixed, theme } from '@/utils'
 
 export const AuthModule = styled(ScreenFixed)`
@@ -74,19 +74,16 @@ export const AuthContent = styled.div`
   margin-bottom: -62.5px;
 `
 
-export const AuthChange = styled.div`
+export const AuthAnnoucement = styled.div<{ type?: 'default' | 'warning' }>`
   display: flex;
   justify-content: center;
   align-items: center;
   column-gap: 4px;
   width: 100%;
-  margin: 2px 0 15px 0;
   transition: 0.3s;
   opacity: 0.85;
 
   text-align: center;
-  font-size: ${theme.typography.size.sm};
-  color: ${theme.colors.text.primary};
 
   a {
     cursor: pointer;
@@ -98,4 +95,23 @@ export const AuthChange = styled.div`
   &:hover {
     opacity: 1;
   }
+
+  ${({ type = 'default' }) => {
+    const map = {
+      default: css`
+        margin: 2px 0 15px 0;
+
+        font-size: ${theme.typography.size.sm};
+        color: ${theme.colors.text.primary};
+      `,
+      warning: css`
+        margin: 10px 0 2px 0;
+
+        font-size: ${theme.typography.size.xs};
+        color: ${theme.colors.semantic.warning};
+        letter-spacing: 0.5px;
+      `
+    }
+    return map[type]
+  }}
 `

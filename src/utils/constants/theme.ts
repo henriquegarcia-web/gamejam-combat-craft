@@ -7,7 +7,7 @@ export const theme = {
     semantic: {
       danger: '#dd5945ff',
       success: '#3F6B44',
-      warning: '#C89B3C'
+      warning: '#fdff21'
     },
     text: {
       brand: '#3a2e26ff',

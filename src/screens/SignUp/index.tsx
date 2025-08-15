@@ -8,7 +8,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { AuthModule, Button, TextField } from '@/components'
 import { playerRegisterSchema, PlayerRegisterSchemaType } from '@/utils'
 import { useAuth } from '@/contexts/AuthProvider'
-import { AuthChange } from '@/components/ui/AuthModule/styles'
+import { AuthAnnoucement } from '@/components/ui/AuthModule/styles'
 
 const SignUpScreen = () => {
   const navigate = useNavigate()
@@ -68,9 +68,9 @@ const SignUpScreen = () => {
           {...register('confirmPassword')}
         />
 
-        <AuthChange>
+        <AuthAnnoucement>
           Already have an account? <Link to="/sign-in">Login</Link>
-        </AuthChange>
+        </AuthAnnoucement>
 
         <Button
           type="submit"

@@ -9,12 +9,12 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { AuthModule, Button, TextField } from '@/components'
 import { playerLoginSchema, PlayerLoginSchemaType } from '@/utils'
 import { useAuth } from '@/contexts/AuthProvider'
-import { AuthChange } from '@/components/ui/AuthModule/styles'
+import { AuthAnnoucement } from '@/components/ui/AuthModule/styles'
 
 const SignInScreen = () => {
   const navigate = useNavigate()
 
-  const { login, isAuthLoading } = useAuth()
+  const { login, isAuthLoading, isUserLogged } = useAuth()
 
   const {
     register,
@@ -27,43 +27,59 @@ const SignInScreen = () => {
 
   const onSubmit = async (data: PlayerLoginSchemaType) => {
     const response = await login(data)
-
     if (response) navigate('/playground')
   }
 
+  // Wrapper para pular validação caso já esteja logado
+  const onSubmitWrapper = (e: React.FormEvent) => {
+    if (isUserLogged) {
+      navigate('/playground')
+      return
+    }
+    handleSubmit(onSubmit)(e)
+  }
+
   const isButtonLoading = isAuthLoading || isSubmitting
-  const isButtonDisabled = !isValid
+  const isButtonDisabled = !isValid && !isUserLogged
 
   return (
     <AuthModule mode="signin">
       <form
-        onSubmit={handleSubmit(onSubmit)}
+        onSubmit={onSubmitWrapper}
         style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
       >
         <TextField
-          // label="User"
           placeholder="Username"
           startAdornment={<FaUserAlt />}
           fullWidth
           size="lg"
+          disabled={isUserLogged}
           error={errors.username?.message}
           {...register('username')}
         />
 
         <TextField
-          // label="Password"
           placeholder="Password"
           startAdornment={<FaLock />}
           type="password"
           fullWidth
           size="lg"
+          disabled={isUserLogged}
           error={errors.password?.message}
           {...register('password')}
         />
 
-        <AuthChange>
-          New here? <Link to="/sign-up">Create an account</Link>
-        </AuthChange>
+        {!isUserLogged && (
+          <AuthAnnoucement>
+            New here? <Link to="/sign-up">Create an account</Link>
+          </AuthAnnoucement>
+        )}
+
+        {isUserLogged && (
+          <AuthAnnoucement type="warning">
+            You are already logged in. Click the button below to continue.
+          </AuthAnnoucement>
+        )}
 
         <Button
           type="submit"
@@ -73,7 +89,7 @@ const SignInScreen = () => {
           disabled={isButtonDisabled}
           hasError={Object.keys(errors).length !== 0}
         >
-          {isSubmitting ? 'Loading...' : 'Connect'}
+          {isSubmitting ? 'Loading...' : isUserLogged ? 'Continue' : 'Connect'}
         </Button>
       </form>
     </AuthModule>

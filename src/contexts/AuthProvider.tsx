@@ -96,6 +96,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const login = async (data: PlayerLoginSchemaType) => {
     setIsAuthLoading(true)
     try {
+      if (isUserLogged) {
+        toast.success('Seja bem-vindo.')
+        return true
+      }
+
       const user = await usersService.loginUser(data)
       if (!user) {
         toast.error('Usuário ou senha inválidos.')
