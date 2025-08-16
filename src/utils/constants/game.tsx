@@ -7,11 +7,20 @@ import {
   GiBackup
 } from 'react-icons/gi'
 
+import {
+  CastleView,
+  CombatView,
+  CommunityView,
+  InventoryView,
+  MapView,
+  StoreView
+} from '@/screens'
+
 export interface IMenu {
   menuId: string
   menuName: string
   menuIcon: React.ReactNode
-  menuComponent: React.ReactNode
+  menuComponent: () => React.ReactNode
   menuBackdrop: string
   menuEnabled: boolean
 }
@@ -21,7 +30,7 @@ export const GAME_V1_MENUS_DATA: IMenu[] = [
     menuId: 'castle',
     menuName: 'Castle',
     menuIcon: <GiTowerFlag />,
-    menuComponent: '',
+    menuComponent: () => <CastleView />,
     menuBackdrop: '/backgrounds/bg_game_home.png',
     menuEnabled: true
   },
@@ -29,7 +38,7 @@ export const GAME_V1_MENUS_DATA: IMenu[] = [
     menuId: 'map',
     menuName: 'Map',
     menuIcon: <GiTreasureMap />,
-    menuComponent: '',
+    menuComponent: () => <MapView />,
     menuBackdrop: '/backgrounds/bg_resources_map.png',
     menuEnabled: true
   },
@@ -37,7 +46,7 @@ export const GAME_V1_MENUS_DATA: IMenu[] = [
     menuId: 'inventory',
     menuName: 'Inventory',
     menuIcon: <GiLockedChest />,
-    menuComponent: '',
+    menuComponent: () => <InventoryView />,
     menuBackdrop: '/backgrounds/bg_invetory.png',
     menuEnabled: true
   },
@@ -45,7 +54,7 @@ export const GAME_V1_MENUS_DATA: IMenu[] = [
     menuId: 'combat-zone',
     menuName: 'Combat Zone',
     menuIcon: <GiAxeSword />,
-    menuComponent: '',
+    menuComponent: () => <CombatView />,
     menuBackdrop: '/backgrounds/bg_settings.png',
     menuEnabled: true
   },
@@ -53,7 +62,7 @@ export const GAME_V1_MENUS_DATA: IMenu[] = [
     menuId: 'community',
     menuName: 'Community',
     menuIcon: <GiBackup />,
-    menuComponent: '',
+    menuComponent: () => <CommunityView />,
     menuBackdrop: '/backgrounds/bg_community.png',
     menuEnabled: true
   },
@@ -61,7 +70,7 @@ export const GAME_V1_MENUS_DATA: IMenu[] = [
     menuId: 'store',
     menuName: 'Store',
     menuIcon: <GiCowled />,
-    menuComponent: '',
+    menuComponent: () => <StoreView />,
     menuBackdrop: '/backgrounds/bg_store.png',
     menuEnabled: true
   }

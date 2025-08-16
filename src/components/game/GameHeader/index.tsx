@@ -5,11 +5,13 @@ import { GiSwordSpade } from 'react-icons/gi'
 
 import { PlayerCash, PlayerPoints } from '@/components'
 import { useAuth } from '@/contexts/AuthProvider'
+import { useNavigation } from '@/contexts/NavigationProvider'
 
 interface IGameHeader {}
 
 const GameHeader = ({}: IGameHeader) => {
   const { playerProfile } = useAuth()
+  const { activeMenu } = useNavigation()
 
   const playerInfos = useMemo(() => {
     const profile = playerProfile?.profile
@@ -45,9 +47,14 @@ const GameHeader = ({}: IGameHeader) => {
           </S.PlayerPointsWrapper>
         </S.PlayerInfos>
       </S.PlayerDatails>
-      <S.GameLogoPlank url="/assets/hexagon_grey.png">
-        Combat <GiSwordSpade /> <b>Craft</b>
-      </S.GameLogoPlank>
+      <S.GameHeaderAddons>
+        <S.GameLogoPlank url="/assets/hexagon_grey.png">
+          Combat <GiSwordSpade /> <b>Craft</b>
+        </S.GameLogoPlank>
+        <S.GameActiveMenuName url="/assets/panel_brown_dark_corners_b.png">
+          {activeMenu.menuName}
+        </S.GameActiveMenuName>
+      </S.GameHeaderAddons>
       <S.PlayerBalance>
         <PlayerCash type="gold" value={playerInfos.gold} />
         <PlayerCash type="diamond" value={playerInfos.diamond} />

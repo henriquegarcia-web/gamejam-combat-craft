@@ -15,6 +15,12 @@ export const ScreenFixed = styled.div`
   height: 100vh;
 `
 
+export const View = styled.div`
+  display: flex;
+  width: 100%;
+  height: 100%;
+`
+
 export const SpriteBackground = styled.div<SpriteBackgroundType>`
   border-image: url(${({ url }) => url}) 21 21 21 21 fill / 21px 21px 21px 21px;
   padding: 21px 21px 21px 21px;

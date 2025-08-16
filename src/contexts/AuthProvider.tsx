@@ -63,20 +63,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       const userId = localStorage.getItem(USER_KEY)
 
       if (token && exp && userId) {
-        const now = Date.now()
-        if (now < Number(exp)) {
-          // Ativa listener do usuário
-          const unsub = await playersService.getPlayerById(userId, (player) => {
-            if (player) {
-              setPlayerProfile(player)
-            } else {
-              logout()
-            }
-          })
-          setUnsubscribe(() => unsub)
-        } else {
-          logout()
-        }
+        const unsub = await playersService.getPlayerById(userId, (player) => {
+          if (player) {
+            setPlayerProfile(player)
+          } else {
+            logout()
+          }
+        })
+        setUnsubscribe(() => unsub)
+      } else {
+        logout()
       }
       setIsAuthLoading(false)
     }

@@ -29,7 +29,6 @@ export const GameV1Wrapper = styled.div`
   z-index: 100;
   display: flex;
   flex-direction: column;
-  row-gap: 20px;
   width: 100%;
   max-width: ${theme.ui.game.wrapper};
   height: 100%;
@@ -48,6 +47,7 @@ export const GameV1Header = styled.div`
 export const GameV1Content = styled.div`
   display: flex;
   flex: 1;
+  margin: 40px 0 20px 0;
 
   border: 1px solid pink;
 `

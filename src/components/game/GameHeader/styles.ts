@@ -53,18 +53,19 @@ export const PlayerPointsWrapper = styled.div`
   column-gap: 8px;
 `
 
-export const PlayerBalance = styled.div`
+export const GameHeaderAddons = styled.div`
   display: flex;
   flex-direction: column;
-  row-gap: 8px;
+  align-items: center;
+  row-gap: 10px;
 `
 
 export const GameLogoPlank = styled(SpriteBackground)`
   display: flex;
+  align-items: center;
   column-gap: 8px;
   width: fit-content;
   padding: 25px;
-  margin-top: -70px;
 
   &,
   b {
@@ -78,4 +79,25 @@ export const GameLogoPlank = styled(SpriteBackground)`
 
   b {
   }
+`
+
+export const GameActiveMenuName = styled(SpriteBackground)`
+  display: flex;
+  width: fit-content;
+  padding: 14px 20px;
+
+  font-family: ${theme.typography.family.title};
+  font-size: ${theme.typography.size.base};
+  font-weight: ${theme.typography.weight.semiBold};
+  letter-spacing: 1.5px;
+
+  color: ${theme.colors.button.active};
+
+  transform: rotate(-2deg);
+`
+
+export const PlayerBalance = styled.div`
+  display: flex;
+  flex-direction: column;
+  row-gap: 8px;
 `

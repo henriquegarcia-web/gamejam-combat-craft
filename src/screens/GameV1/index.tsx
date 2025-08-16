@@ -17,7 +17,7 @@ const GameV1Screen = ({}: IGameV1Screen) => {
         <S.GameV1Header>
           <GameHeader />
         </S.GameV1Header>
-        <S.GameV1Content>{activeMenu.menuComponent}</S.GameV1Content>
+        <S.GameV1Content>{activeMenu.menuComponent()}</S.GameV1Content>
         <S.GameV1Footer>
           <GameNavigator />
         </S.GameV1Footer>
