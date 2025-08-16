@@ -30,14 +30,13 @@ export interface IInventoryItem {
 // ==== PLAYER INVENTORY / EQUIPMENT
 // =======================================
 
-export interface IPlayerInventory {
-  items: IInventoryItem[]
-  gold: number
-  diamond: number
-}
-
 export interface IPlayerEquipment {
   weapon: IInventoryItem | null
   armor: IInventoryItem | null
   amulet: IInventoryItem | null
+}
+
+export interface IPlayerInventory {
+  items: IInventoryItem[]
+  equipment: IPlayerEquipment
 }

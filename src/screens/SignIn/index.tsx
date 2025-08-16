@@ -14,7 +14,7 @@ import { AuthAnnoucement } from '@/components/ui/AuthModule/styles'
 const SignInScreen = () => {
   const navigate = useNavigate()
 
-  const { login, isAuthLoading, isUserLogged } = useAuth()
+  const { login, isAuthLoading, isPlayerLogged } = useAuth()
 
   const {
     register,
@@ -32,7 +32,7 @@ const SignInScreen = () => {
 
   // Wrapper para pular validação caso já esteja logado
   const onSubmitWrapper = (e: React.FormEvent) => {
-    if (isUserLogged) {
+    if (isPlayerLogged) {
       navigate('/playground')
       return
     }
@@ -40,7 +40,7 @@ const SignInScreen = () => {
   }
 
   const isButtonLoading = isAuthLoading || isSubmitting
-  const isButtonDisabled = !isValid && !isUserLogged
+  const isButtonDisabled = !isValid && !isPlayerLogged
 
   return (
     <AuthModule mode="signin">
@@ -49,11 +49,11 @@ const SignInScreen = () => {
         style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
       >
         <TextField
-          placeholder="Username"
+          placeholder="Playername"
           startAdornment={<FaUserAlt />}
           fullWidth
           size="lg"
-          disabled={isUserLogged}
+          disabled={isPlayerLogged}
           error={errors.username?.message}
           {...register('username')}
         />
@@ -64,18 +64,18 @@ const SignInScreen = () => {
           type="password"
           fullWidth
           size="lg"
-          disabled={isUserLogged}
+          disabled={isPlayerLogged}
           error={errors.password?.message}
           {...register('password')}
         />
 
-        {!isUserLogged && (
+        {!isPlayerLogged && (
           <AuthAnnoucement>
             New here? <Link to="/sign-up">Create an account</Link>
           </AuthAnnoucement>
         )}
 
-        {isUserLogged && (
+        {isPlayerLogged && (
           <AuthAnnoucement type="warning">
             You are already logged in. Click the button below to continue.
           </AuthAnnoucement>
@@ -89,7 +89,11 @@ const SignInScreen = () => {
           disabled={isButtonDisabled}
           hasError={Object.keys(errors).length !== 0}
         >
-          {isSubmitting ? 'Loading...' : isUserLogged ? 'Continue' : 'Connect'}
+          {isSubmitting
+            ? 'Loading...'
+            : isPlayerLogged
+            ? 'Continue'
+            : 'Connect'}
         </Button>
       </form>
     </AuthModule>

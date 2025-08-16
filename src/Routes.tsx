@@ -4,7 +4,7 @@ import { LandingPage, SignIn, SignUp, GameV1 } from '@/screens'
 import { useAuth } from '@/contexts/AuthProvider'
 
 const AppRoutes = () => {
-  const { isUserLogged } = useAuth()
+  const { isPlayerLogged } = useAuth()
 
   return (
     <BrowserRouter>
@@ -22,7 +22,7 @@ const AppRoutes = () => {
         <Route
           path="/playground"
           element={
-            <PrivateRoute isAuthenticated={isUserLogged}>
+            <PrivateRoute isAuthenticated={isPlayerLogged}>
               <GameV1 />
             </PrivateRoute>
           }
@@ -45,7 +45,7 @@ interface RouteProps {
 
 const PrivateRoute = ({ isAuthenticated, children }: RouteProps) => {
   if (!isAuthenticated) {
-    return <Navigate to="/" replace />
+    return <Navigate to="/sign-in" replace />
   }
 
   return children

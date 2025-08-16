@@ -5,7 +5,7 @@ export const theme = {
       secondary: '#7B5E3B'
     },
     semantic: {
-      danger: '#dd5945ff',
+      danger: '#d1321a',
       success: '#3F6B44',
       warning: '#fdff21'
     },
@@ -45,7 +45,9 @@ export const theme = {
       base: '1rem',
       lg: '1.125rem',
       xl: '1.25rem',
-      '2xl': '2.5rem'
+      '2xl': '2.5rem',
+      logoLg: '2.5rem',
+      logoMd: '2rem',
     },
     weight: {
       thin: 100,
@@ -95,6 +97,14 @@ export const theme = {
     fadeIn: 'fadeIn 0.3s ease-in-out',
     fadeOut: 'fadeOut 0.3s ease-in-out',
     scaleUp: 'scaleUp 0.3s ease-in-out'
+  },
+
+  ui: {
+    game: {
+      wrapper: '800px',
+      header: '120px',
+      footer: '120px'
+    }
   }
 } as const
 

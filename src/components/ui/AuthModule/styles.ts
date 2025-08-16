@@ -56,7 +56,7 @@ export const AuthHeader = styled(SpriteBackground)`
   b {
     font-family: ${theme.typography.family.brand};
     font-weight: ${theme.typography.weight.bold};
-    font-size: ${theme.typography.size['2xl']};
+    font-size: ${theme.typography.size.logoLg};
     letter-spacing: 1px;
 
     color: ${theme.colors.text.brand};

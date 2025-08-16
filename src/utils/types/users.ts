@@ -1,4 +1,4 @@
-import { IPlayerEquipment, IPlayerInventory } from './inventory'
+import { IPlayerInventory } from './inventory'
 
 // =======================================
 // ==== PLAYER ROLES
@@ -26,20 +26,17 @@ export enum PlayerClassType {
 
 export interface IBasePlayerProfile {
   nickname: string
-  avatar: string | null
-  experience: number
+  avatar: string
   role: PlayerRoleType
   status: PlayerStatusType
   class: PlayerClassType
-  createdAt: number
-  updatedAt: number
 }
 
 // =======================================
 // ==== PLAYER STATS
 // =======================================
 
-export interface IPlayerStats {
+export interface IPlayerAttributes {
   health: number
   agility: number
   luck: number
@@ -53,14 +50,30 @@ export interface IPlayerStats {
 // vitality: number
 
 // =======================================
+// ==== PLAYER RESOURCES
+// =======================================
+
+export interface IPlayerResources {
+  experience: number
+  trophies: number
+  gold: number
+  diamond: number
+}
+
+// =======================================
 // ==== FULL PLAYER INTERFACE
 // =======================================
 
 export interface IPlayer {
   id: string
+
   profile: IBasePlayerProfile
-  stats: IPlayerStats
+  stats: IPlayerAttributes
+  resources: IPlayerResources
+
   inventory: IPlayerInventory
-  equipment: IPlayerEquipment
   achievements: string[]
+
+  createdAt: number
+  updatedAt: number
 }

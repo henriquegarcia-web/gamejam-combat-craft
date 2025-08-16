@@ -10,16 +10,17 @@ import React, {
 } from 'react'
 
 import { toast } from 'react-toastify'
-
 import {
-  usersService,
+  playersService,
   PlayerLoginSchemaType,
-  PlayerRegisterSchemaType
+  PlayerRegisterSchemaType,
+  IPlayer
 } from '@/utils'
+import { Unsubscribe } from 'firebase/database'
 
 interface IAuthContextData {
-  userProfile: any
-  isUserLogged: boolean
+  playerProfile: IPlayer | null
+  isPlayerLogged: boolean
   isAuthLoading: boolean
   login: (data: PlayerLoginSchemaType) => Promise<boolean>
   register: (data: PlayerRegisterSchemaType) => Promise<boolean>
@@ -28,57 +29,69 @@ interface IAuthContextData {
 
 const TOKEN_KEY = 'game_token'
 const TOKEN_EXP_KEY = 'game_token_exp'
-const USER_KEY = 'game_user'
+const USER_KEY = 'game_user_id'
 
 export const AuthContext = createContext<IAuthContextData>(
   {} as IAuthContextData
 )
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [userProfile, setUserProfile] = useState<any>(null)
+  const [playerProfile, setPlayerProfile] = useState<IPlayer | null>(null)
   const [isAuthLoading, setIsAuthLoading] = useState(true)
+  const [unsubscribe, setUnsubscribe] = useState<Unsubscribe | null>(null)
 
-  const isUserLogged = useMemo(() => !!userProfile, [userProfile])
+  const isPlayerLogged = useMemo(() => !!playerProfile, [playerProfile])
+
+  const cleanupListener = useCallback(() => {
+    if (unsubscribe) unsubscribe()
+    setUnsubscribe(null)
+  }, [unsubscribe])
 
   const logout = useCallback(() => {
+    cleanupListener()
     localStorage.removeItem(TOKEN_KEY)
     localStorage.removeItem(TOKEN_EXP_KEY)
     localStorage.removeItem(USER_KEY)
-    setUserProfile(null)
-  }, [])
+    setPlayerProfile(null)
+  }, [cleanupListener])
 
+  // Inicialização: validar sessão e ativar listener do usuário
   useEffect(() => {
-    const checkStoredToken = () => {
+    const checkStoredSession = async () => {
       const token = localStorage.getItem(TOKEN_KEY)
       const exp = localStorage.getItem(TOKEN_EXP_KEY)
-      const storedUser = localStorage.getItem(USER_KEY)
+      const userId = localStorage.getItem(USER_KEY)
 
-      if (token && exp && storedUser) {
+      if (token && exp && userId) {
         const now = Date.now()
         if (now < Number(exp)) {
-          try {
-            setUserProfile(JSON.parse(storedUser))
-          } catch (error) {
-            console.error('Failed to parse user data from localStorage', error)
-            logout()
-          }
+          // Ativa listener do usuário
+          const unsub = await playersService.getPlayerById(userId, (player) => {
+            if (player) {
+              setPlayerProfile(player)
+            } else {
+              logout()
+            }
+          })
+          setUnsubscribe(() => unsub)
         } else {
           logout()
         }
       }
       setIsAuthLoading(false)
     }
-    checkStoredToken()
-  }, [logout])
 
+    checkStoredSession()
+    return cleanupListener
+  }, [logout, cleanupListener])
+
+  // Timeout da sessão
   useEffect(() => {
-    if (!userProfile) return
-
+    if (!playerProfile) return
     const exp = localStorage.getItem(TOKEN_EXP_KEY)
     if (!exp) return
 
     const timeout = Number(exp) - Date.now()
-
     if (timeout <= 0) {
       toast.info('Sessão expirada.')
       logout()
@@ -91,17 +104,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }, timeout)
 
     return () => clearTimeout(timer)
-  }, [userProfile, logout])
+  }, [playerProfile, logout])
 
   const login = async (data: PlayerLoginSchemaType) => {
     setIsAuthLoading(true)
     try {
-      if (isUserLogged) {
+      if (isPlayerLogged) {
         toast.success('Seja bem-vindo.')
         return true
       }
 
-      const user = await usersService.loginUser(data)
+      const user = await playersService.loginPlayer(data)
       if (!user) {
         toast.error('Usuário ou senha inválidos.')
         return false
@@ -112,9 +125,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       localStorage.setItem(TOKEN_KEY, token)
       localStorage.setItem(TOKEN_EXP_KEY, exp.toString())
-      localStorage.setItem(USER_KEY, JSON.stringify(user))
+      localStorage.setItem(USER_KEY, user.id) // ⚡ salva apenas ID
 
-      setUserProfile(user)
+      // Ativa listener
+      cleanupListener()
+      const unsub = await playersService.getPlayerById(user.id, (player) => {
+        if (player) setPlayerProfile(player)
+        else logout()
+      })
+      setUnsubscribe(() => unsub)
+
       toast.success('Login realizado com sucesso! Seja bem-vindo.')
       return true
     } catch (err: any) {
@@ -128,11 +148,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const register = async (data: PlayerRegisterSchemaType) => {
     setIsAuthLoading(true)
     try {
-      await usersService.registerUser(data)
-      await login({
-        username: data.username,
-        password: data.password
-      })
+      await playersService.registerPlayer(data)
+      await login({ username: data.username, password: data.password })
       toast.success('Conta criada com sucesso! Seja bem-vindo.')
       return true
     } catch (err: any) {
@@ -144,8 +161,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }
 
   const value: IAuthContextData = {
-    userProfile,
-    isUserLogged,
+    playerProfile,
+    isPlayerLogged,
     isAuthLoading,
     login,
     register,
