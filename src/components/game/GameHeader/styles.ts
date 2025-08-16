@@ -22,7 +22,7 @@ export const PlayerPicture = styled(SpriteBackground)`
   padding: 10px;
 
   img {
-    border-radius: 2px;
+    border-radius: 3px;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -93,7 +93,7 @@ export const GameActiveMenuName = styled(SpriteBackground)`
 
   color: ${theme.colors.button.active};
 
-  transform: rotate(-2deg);
+  transform: rotate(-1deg);
 `
 
 export const PlayerBalance = styled.div`

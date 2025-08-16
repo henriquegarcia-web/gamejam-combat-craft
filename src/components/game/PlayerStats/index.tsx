@@ -36,7 +36,13 @@ const PlayerStats = ({ type, value }: IPlayerStats) => {
     }
   }, [])
 
-  return <S.PlayerStats></S.PlayerStats>
+  return (
+    <S.PlayerStats url="/assets/panel_grey_dark.png">
+      <S.PlayerStatIcon>{renderIcon}</S.PlayerStatIcon>
+      <S.PlayerStatLabel>{type.toString()}</S.PlayerStatLabel>
+      <S.PlayerStatValue>{value}</S.PlayerStatValue>
+    </S.PlayerStats>
+  )
 }
 
 export default PlayerStats

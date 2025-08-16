@@ -8,6 +8,7 @@ import GameSettings from './game/GameSettings'
 import PlayerPoints from './game/PlayerPoints'
 import PlayerStats from './game/PlayerStats'
 import PlayerCash from './game/PlayerCash'
+import Slot from './game/Slot'
 
 import Button from './forms/Button'
 import TextField from './forms/TextField'
@@ -21,6 +22,7 @@ export {
   PlayerPoints,
   PlayerStats,
   PlayerCash,
+  Slot,
   Button,
   TextField
 }

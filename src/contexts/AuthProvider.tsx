@@ -6,7 +6,8 @@ import React, {
   useMemo,
   useState,
   useEffect,
-  useCallback
+  useCallback,
+  useRef // 👈 1. Importar useRef
 } from 'react'
 
 import { toast } from 'react-toastify'
@@ -38,15 +39,20 @@ export const AuthContext = createContext<IAuthContextData>(
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [playerProfile, setPlayerProfile] = useState<IPlayer | null>(null)
   const [isAuthLoading, setIsAuthLoading] = useState(true)
-  const [unsubscribe, setUnsubscribe] = useState<Unsubscribe | null>(null)
+  // 👇 2. Trocar useState por useRef para o listener
+  const unsubscribeRef = useRef<Unsubscribe | null>(null)
 
   const isPlayerLogged = useMemo(() => !!playerProfile, [playerProfile])
 
+  // 👇 3. Atualizar cleanupListener para usar a ref. Agora ele é estável.
   const cleanupListener = useCallback(() => {
-    if (unsubscribe) unsubscribe()
-    setUnsubscribe(null)
-  }, [unsubscribe])
+    if (unsubscribeRef.current) {
+      unsubscribeRef.current()
+      unsubscribeRef.current = null
+    }
+  }, [])
 
+  // 👇 4. A dependência de logout (cleanupListener) agora é estável, então logout também se torna estável.
   const logout = useCallback(() => {
     cleanupListener()
     localStorage.removeItem(TOKEN_KEY)
@@ -70,7 +76,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             logout()
           }
         })
-        setUnsubscribe(() => unsub)
+        // 👇 5. Atribuir a função de unsubscribe à ref diretamente
+        unsubscribeRef.current = unsub
       } else {
         logout()
       }
@@ -78,10 +85,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
 
     checkStoredSession()
+
+    // 👇 6. A função de limpeza agora usa a cleanupListener estável
     return cleanupListener
+
+    // 👇 7. O useEffect agora tem dependências estáveis e será executado apenas uma vez.
   }, [logout, cleanupListener])
 
-  // Timeout da sessão
+  // Timeout da sessão (sem alterações, mas já se beneficia do logout estável)
   useEffect(() => {
     if (!playerProfile) return
     const exp = localStorage.getItem(TOKEN_EXP_KEY)
@@ -121,15 +132,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       localStorage.setItem(TOKEN_KEY, token)
       localStorage.setItem(TOKEN_EXP_KEY, exp.toString())
-      localStorage.setItem(USER_KEY, user.id) // ⚡ salva apenas ID
+      localStorage.setItem(USER_KEY, user.id)
 
-      // Ativa listener
       cleanupListener()
       const unsub = await playersService.getPlayerById(user.id, (player) => {
         if (player) setPlayerProfile(player)
         else logout()
       })
-      setUnsubscribe(() => unsub)
+      // 👇 8. Usar a ref também na função de login
+      unsubscribeRef.current = unsub
 
       toast.success('Login realizado com sucesso! Seja bem-vindo.')
       return true
