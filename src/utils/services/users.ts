@@ -18,7 +18,6 @@ import {
   PlayerClassType,
   IPlayerAttributes,
   IPlayerInventory,
-  IPlayerEquipment,
   IPlayerResources,
   PlayerLoginSchemaType,
   PlayerRegisterSchemaType,
@@ -28,7 +27,8 @@ import {
 import { USERS_COLLECTION } from './collections'
 import { validatorsService } from './validators'
 
-// Coleção principal no RTDB
+const defaultPlayerAvatar =
+  'https://firebasestorage.googleapis.com/v0/b/combatcraft-beta.firebasestorage.app/o/Captura%20de%20tela%202025-08-16%20010741.png?alt=media&token=184b5245-39b7-428b-8abf-5e9505f6b835'
 
 export const playersService = {
   listenToAllPlayers(callback: (players: IPlayer[]) => void): Unsubscribe {
@@ -70,16 +70,14 @@ export const playersService = {
     const newPlayerRef = push(ref(db, USERS_COLLECTION))
     const now = Date.now()
 
-    // Perfil inicial
     const profile: IBasePlayerProfile = {
       nickname: data.username,
-      avatar: '', // atualizado para string obrigatória
+      avatar: defaultPlayerAvatar,
       role: PlayerRoleType.PLAYER,
       status: PlayerStatusType.ACTIVE,
       class: PlayerClassType.WARRIOR
     }
 
-    // Status iniciais
     const stats: IPlayerAttributes = {
       health: 100,
       agility: 5,
@@ -88,7 +86,6 @@ export const playersService = {
       defense: 5
     }
 
-    // Recursos iniciais
     const resources: IPlayerResources = {
       experience: 0,
       trophies: 0,
@@ -96,9 +93,8 @@ export const playersService = {
       diamond: 0
     }
 
-    // Inventário e equipamentos iniciais
-    const initialInventory = createInitialInventory()
-    const inventory: IPlayerInventory = initialInventory
+    // Inventário inicial com 20 slots indexados e vazios
+    const inventory: IPlayerInventory = createInitialInventory()
 
     const newPlayer: IPlayer = {
       id: newPlayerRef.key!,
@@ -109,7 +105,7 @@ export const playersService = {
       achievements: [],
       createdAt: now,
       updatedAt: now,
-      password: data.password // ⚠️ Em produção, use hash!
+      password: data.password // ⚠️ Em produção: hash
     } as IPlayer & { password: string }
 
     await set(newPlayerRef, newPlayer)

@@ -39,7 +39,7 @@ const GameHeader = ({}: IGameHeader) => {
         </S.PlayerPicture>
         <S.PlayerInfos>
           <S.PlayerName url="/assets/panel_grey_bolts_dark.png">
-            Hrysk_
+            {playerInfos.nickname}
           </S.PlayerName>
           <S.PlayerPointsWrapper>
             <PlayerPoints type="experience" value={playerInfos.experience} />

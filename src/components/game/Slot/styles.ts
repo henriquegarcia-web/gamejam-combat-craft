@@ -1,11 +1,11 @@
 import styled, { css } from 'styled-components'
 import { SpriteBackground, SpriteButton } from '@/utils'
 
-export const Slot = styled.button`
+export const Slot = styled.div`
+  position: relative;
   display: flex;
   width: 66px;
   height: 66px;
-  background-color: transparent;
 
   svg {
     pointer-events: none;
@@ -71,4 +71,17 @@ export const SlotPlaceholder = styled(SpriteButton)`
       }
     }
   }
+`
+
+export const QuantityBadge = styled.span`
+  z-index: 100;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  display: flex;
+  padding: 5px;
+  border-radius: 50%;
+
+  background-color: white;
+  color: black;
 `

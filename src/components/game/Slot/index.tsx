@@ -7,15 +7,15 @@ import {
   GiRing,
   GiBreastplate,
   GiSwapBag,
-  GiPotionBall,
   GiLegArmor,
   GiShield
 } from 'react-icons/gi'
 
-import { AnyItem, Tier, ArtifactKind } from '@/utils'
+import { AnyItem } from '@/utils'
 
 interface ISlot {
   item: AnyItem | null
+  quantity?: number
   slotKind:
     | 'weapon'
     | 'shield'
@@ -27,8 +27,8 @@ interface ISlot {
   disabled?: boolean
 }
 
-const Slot = ({ item, slotKind, disabled = false }: ISlot) => {
-  const itemIcon = useMemo(() => {
+const Slot = ({ item, quantity = 0, slotKind, disabled = false }: ISlot) => {
+  const slotIcon = useMemo(() => {
     switch (slotKind) {
       case 'weapon':
         return <GiCrossedSwords />
@@ -47,6 +47,15 @@ const Slot = ({ item, slotKind, disabled = false }: ISlot) => {
     }
   }, [slotKind])
 
+  const itemDisplay = useMemo(() => {
+    if (!item) return null
+    return item.display.assetUrl ? (
+      <img src={item.display.assetUrl} alt={item.nome} />
+    ) : item.display.icon ? (
+      item.display.icon
+    ) : null
+  }, [item])
+
   return (
     <S.Slot>
       {!!item ? (
@@ -54,14 +63,17 @@ const Slot = ({ item, slotKind, disabled = false }: ISlot) => {
           url="/assets/panel_grey_bolts_dark.png"
           disabled={disabled}
         >
-          <img src="/assets/inventory/slot_active.png" alt="" />
+          {itemDisplay}
+          {slotKind === 'inventory' && quantity > 1 && (
+            <S.QuantityBadge>{quantity}</S.QuantityBadge>
+          )}
         </S.SlotActive>
       ) : (
         <S.SlotPlaceholder
           url="/assets/panel_grey_bolts_dark.png"
           disabled={disabled}
         >
-          {itemIcon}
+          {slotIcon}
         </S.SlotPlaceholder>
       )}
     </S.Slot>

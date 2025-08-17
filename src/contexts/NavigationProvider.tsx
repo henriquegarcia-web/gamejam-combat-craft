@@ -1,5 +1,3 @@
-'use client'
-
 import React, { createContext, useContext, useState } from 'react'
 
 import { GAME_V1_MENUS_DATA, IMenu } from '@/utils/constants/game'

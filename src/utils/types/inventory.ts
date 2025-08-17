@@ -1,3 +1,5 @@
+import React from 'react'
+
 // =======================================
 // ==== INVENTORY & ITEMS
 // =======================================
@@ -75,7 +77,12 @@ export type AmuletAttrs = T3Base & {
   buffs: AmuletBuffs
 }
 
-// ─── Modelos De Item ────────────────────────────────────────────────────────────
+// ─── Modelos De Item (Master Data) ──────────────────────────────────────────────
+
+export type ItemDisplay = {
+  assetUrl?: string
+  icon?: React.ReactNode
+}
 
 export type BaseItem = {
   id: string
@@ -83,6 +90,7 @@ export type BaseItem = {
   tier: Tier
   raridade?: Rarity // T2/T3 têm raridade (T1 não precisa, mas pode ser extendido)
   createdAt: number
+  display: ItemDisplay // Nova propriedade para controlar a exibição
 }
 
 export type T1Item = BaseItem & {
@@ -117,26 +125,33 @@ export type T3Amulet = BaseItem & {
   attrs: AmuletAttrs
 }
 
+// "Dicionário" de todos os itens disponíveis no jogo (lookup por id)
 export type AnyItem = T1Item | T2Item | T3Weapon | T3Armor | T3Amulet
+export type ItemDictionary = Record<string, AnyItem>
 
 // =======================================
 // ==== PLAYER INVENTORY SLOTS
 // =======================================
 
-// Cada slot pode estar vazio (null) ou conter um item válido
-export type InventorySlot = AnyItem | null
+// Agora cada slot é um objeto fixo com index + referência de item
+export type InventorySlot = {
+  index: number // 1–20
+  itemId: string | null // referencia ao ItemDictionary, ou null se vazio
+  quantity: number
+}
 
 // =======================================
 // ==== PLAYER EQUIPMENT (ATIVOS)
 // =======================================
 
+// Equipamentos ativos continuam referenciando por id também
 export interface IPlayerEquipment {
-  weapon: T3Weapon | null
-  shield: T3Armor | null
-  amulet: T3Amulet | null
-  helmet: T3Armor | null
-  armor: T3Armor | null
-  boots: T3Armor | null
+  weapon: string | null // referencia a T3Weapon
+  shield: string | null // referencia a T3Armor
+  amulet: string | null // referencia a T3Amulet
+  helmet: string | null // referencia a T3Armor
+  armor: string | null // referencia a T3Armor
+  boots: string | null // referencia a T3Armor
 }
 
 // =======================================
@@ -144,7 +159,7 @@ export interface IPlayerEquipment {
 // =======================================
 
 export interface IPlayerInventory {
-  items: InventorySlot[] // sempre 20 posições fixas
+  items: InventorySlot[] // sempre 20 slots fixos
   equipment: IPlayerEquipment
 }
 
@@ -154,7 +169,11 @@ export interface IPlayerInventory {
 
 export function createInitialInventory(): IPlayerInventory {
   return {
-    items: Array(20).fill(null), // 20 slots vazios
+    items: Array.from({ length: 20 }, (_, i) => ({
+      index: i + 1,
+      itemId: null,
+      quantity: 0
+    })),
     equipment: {
       weapon: null,
       shield: null,
@@ -164,4 +183,15 @@ export function createInitialInventory(): IPlayerInventory {
       boots: null
     }
   }
+}
+
+// =======================================
+// ==== Tipagem extra para Crafting
+// =======================================
+
+export interface CraftingRecipe {
+  id: string // hash/uuid único da combinação
+  inputs: string[] // lista de itemIds usados
+  outputId: string // id do item criado
+  createdAt: number
 }

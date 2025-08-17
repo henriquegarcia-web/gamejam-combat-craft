@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import * as S from './styles'
 
@@ -18,9 +18,11 @@ export interface ISpawn {
   top: number
   left: number
   size: number
+  onClick?: () => void
+  disabled?: boolean // Adicionada a propriedade disabled
 }
 
-const Spawn = ({ type, top, left, size }: ISpawn) => {
+const Spawn = ({ type, top, left, size, onClick, disabled }: ISpawn) => {
   const [hp, setHp] = useState(100)
   const [isDestroyed, setIsDestroyed] = useState(false)
   const [isCollected, setIsCollected] = useState(false)
@@ -29,14 +31,16 @@ const Spawn = ({ type, top, left, size }: ISpawn) => {
   const { asset, drop } = GAME_MAP_CONFIG[type]
 
   const handleClick = () => {
-    if (isCollected) return
+    if (isCollected || disabled) return // Checa se está desabilitado
 
     if (!isDestroyed) {
       setIsShaking(true)
       setHp((prev) => Math.max(prev - 25, 0))
     } else {
-      console.log(`Item ${type} coletado!`)
       setIsCollected(true)
+      if (onClick) {
+        onClick() // Chama a função de onClick recebida
+      }
     }
   }
 
@@ -50,6 +54,7 @@ const Spawn = ({ type, top, left, size }: ISpawn) => {
     if (hp === 0 && !isDestroyed) setIsDestroyed(true)
   }, [hp, isDestroyed])
 
+  // Lógica de `isCollected` agora é controlada pelo MapView
   useEffect(() => {
     if (!isDestroyed || isCollected) return
     const t = setTimeout(() => setIsCollected(true), 10000)
@@ -68,7 +73,9 @@ const Spawn = ({ type, top, left, size }: ISpawn) => {
         top: `${top}px`,
         left: `${left}px`,
         width: `${size}px`,
-        height: `${size}px`
+        height: `${size}px`,
+        cursor: disabled ? 'not-allowed' : 'pointer', // Atualiza o cursor
+        opacity: disabled ? 0.5 : 1 // Adiciona opacidade quando desabilitado
       }}
     >
       <S.ShakeLayer className={isShaking ? 'shake' : undefined}>
