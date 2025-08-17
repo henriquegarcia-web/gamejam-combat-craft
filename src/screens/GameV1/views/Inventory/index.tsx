@@ -12,18 +12,18 @@ const InventoryView = ({}: IInventoryView) => {
   const {
     resolvedInventory,
     equipment,
-    forgeItems,
+    // forgeItems,
     isItemInForge,
     resetForge
   } = useInventory()
 
   const playerStats = playerProfile?.stats
 
-  // Reset do forge quando sair da view
+  // Reset do forge quando sair da view (opcional)
   useEffect(() => {
     return () => {
-      // Só reseta o forge quando realmente sair da view
-      resetForge()
+      // Comentado para permitir que os itens persistam na forja
+      // resetForge()
     }
   }, [resetForge])
 

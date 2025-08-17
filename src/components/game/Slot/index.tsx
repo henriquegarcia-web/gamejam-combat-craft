@@ -36,7 +36,13 @@ const Slot = ({
   slotKind,
   disabled = false
 }: ISlot) => {
-  const { moveItem, isLoading, isItemInForge } = useInventory()
+  const {
+    moveItem,
+    isLoading,
+    isItemInForge,
+    returnItemFromForge,
+    getForgeSlotByOriginalIndex
+  } = useInventory()
   const [isDragOver, setIsDragOver] = useState(false)
 
   // Verifica se o item está no forge
@@ -70,10 +76,19 @@ const Slot = ({
     if (!data) return
 
     try {
-      const { index: fromIndex } = JSON.parse(data)
-      if (fromIndex !== index) {
-        // Chama a função de realocação no contexto
-        moveItem(fromIndex, index)
+      const { index: fromIndex, type, forgeSlotIndex } = JSON.parse(data)
+
+      if (type === 'inventory') {
+        // Item do inventário sendo movido para outro slot
+        if (fromIndex !== index) {
+          moveItem(fromIndex, index)
+        }
+      } else if (type === 'forge') {
+        // Item da forja sendo retornado para o inventário
+        if (forgeSlotIndex) {
+          // Retorna o item da forja para este slot específico
+          returnItemFromForge(forgeSlotIndex, index)
+        }
       }
     } catch (error) {
       console.error('Falha ao processar o drop do item:', error)

@@ -78,3 +78,19 @@ export const ForgeItem = styled.div<IForgeItemProps>`
     opacity: 1;
   }
 `
+
+export const ForgeFullMessage = styled.div`
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 0, 0, 0.8);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  text-align: center;
+  z-index: 5;
+  pointer-events: none;
+`

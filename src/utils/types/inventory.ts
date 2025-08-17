@@ -155,11 +155,25 @@ export interface IPlayerEquipment {
 }
 
 // =======================================
+// ==== FORGE TYPES
+// =======================================
+
+// Interface para itens no forge
+export interface ForgeSlot {
+  index: number // 1-10 (posição na forja)
+  itemId: string | null // referencia ao ItemDictionary
+  quantity: number // sempre 1 para itens na forja
+  position: { x: number; y: number } // coordenadas visuais na forja
+  originalSlotIndex: number | null // slot original no inventário (null se vazio)
+}
+
+// =======================================
 // ==== PLAYER INVENTORY
 // =======================================
 
 export interface IPlayerInventory {
   items: InventorySlot[] // sempre 20 slots fixos
+  forge: ForgeSlot[] // sempre 10 slots fixos (pode ter slots vazios)
   equipment: IPlayerEquipment
 }
 
@@ -173,6 +187,13 @@ export function createInitialInventory(): IPlayerInventory {
       index: i + 1,
       itemId: null,
       quantity: 0
+    })),
+    forge: Array.from({ length: 10 }, (_, i) => ({
+      index: i + 1,
+      itemId: null,
+      quantity: 0,
+      position: { x: 0, y: 0 },
+      originalSlotIndex: null
     })),
     equipment: {
       weapon: null,
@@ -194,16 +215,4 @@ export interface CraftingRecipe {
   inputs: string[] // lista de itemIds usados
   outputId: string // id do item criado
   createdAt: number
-}
-
-// =======================================
-// ==== FORGE TYPES
-// =======================================
-
-// Interface para itens no forge
-export interface ForgeItem {
-  id: string
-  item: AnyItem
-  position: { x: number; y: number }
-  originalSlotIndex: number
 }
