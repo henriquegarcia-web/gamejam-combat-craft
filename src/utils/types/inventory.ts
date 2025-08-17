@@ -195,3 +195,15 @@ export interface CraftingRecipe {
   outputId: string // id do item criado
   createdAt: number
 }
+
+// =======================================
+// ==== FORGE TYPES
+// =======================================
+
+// Interface para itens no forge
+export interface ForgeItem {
+  id: string
+  item: AnyItem
+  position: { x: number; y: number }
+  originalSlotIndex: number
+}

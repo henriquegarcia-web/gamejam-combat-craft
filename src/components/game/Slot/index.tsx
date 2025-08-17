@@ -36,13 +36,19 @@ const Slot = ({
   slotKind,
   disabled = false
 }: ISlot) => {
-  const { moveItem, isLoading } = useInventory()
+  const { moveItem, isLoading, isItemInForge } = useInventory()
   const [isDragOver, setIsDragOver] = useState(false)
 
+  // Verifica se o item está no forge
+  const isInForge = slotKind === 'inventory' ? isItemInForge(index) : false
+
   const handleDragStart = (e: DragEvent<HTMLButtonElement>) => {
-    if (!item) return
-    // Armazena o índice do slot de origem
-    e.dataTransfer.setData('application/json', JSON.stringify({ index }))
+    if (!item || isInForge) return
+    // Armazena o índice do slot de origem e o tipo
+    e.dataTransfer.setData(
+      'application/json',
+      JSON.stringify({ index, type: 'inventory' })
+    )
     e.dataTransfer.effectAllowed = 'move'
   }
 
@@ -108,7 +114,7 @@ const Slot = ({
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      {!!item ? (
+      {!!item && !isInForge ? (
         <S.SlotActive
           $url="/assets/panel_grey_bolts_dark.png"
           disabled={disabled || isLoading}

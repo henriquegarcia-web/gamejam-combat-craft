@@ -11,6 +11,7 @@ import PlayerStats from './game/PlayerStats'
 import PlayerCash from './game/PlayerCash'
 import Slot from './game/Slot'
 import Spawn from './game/Spawn'
+import InventoryForgeContent from './game/InventoryForgeContent'
 
 import Button from './forms/Button'
 import TextField from './forms/TextField'
@@ -27,6 +28,7 @@ export {
   PlayerCash,
   Slot,
   Spawn,
+  InventoryForgeContent,
   Button,
   TextField
 }

@@ -14,6 +14,7 @@ import {
   IPlayerEquipment,
   AnyItem,
   ItemDictionary,
+  ForgeItem,
   db,
   GAME_RESOURCES,
   CraftingRecipe
@@ -32,6 +33,9 @@ interface IInventoryContextData {
   }[]
   equipment: IPlayerEquipment | null
   isLoading: boolean
+  // Novas propriedades para o forge
+  forgeItems: ForgeItem[]
+  isItemInForge: (slotIndex: number) => boolean
 
   addItem: (itemId: string, quantity: number) => Promise<void>
   removeItem: (slotIndex: number) => Promise<void>
@@ -41,6 +45,22 @@ interface IInventoryContextData {
     slotType: keyof IPlayerEquipment
   ) => Promise<void>
   unequipItem: (slotType: keyof IPlayerEquipment) => Promise<void>
+  // Novas funções para o forge
+  moveItemToForge: (
+    slotIndex: number,
+    position: { x: number; y: number }
+  ) => void
+  moveItemInForge: (
+    itemId: string,
+    newPosition: { x: number; y: number }
+  ) => void
+  removeItemFromForge: (itemId: string) => void
+  returnItemFromForge: (itemId: string) => void
+  checkForgeCollision: (
+    itemId: string,
+    position: { x: number; y: number }
+  ) => void
+  resetForge: () => void
 }
 
 export const InventoryContext = createContext<IInventoryContextData>(
@@ -63,6 +83,7 @@ export const InventoryProvider = ({
     }[]
   >([])
   const [isLoading, setIsLoading] = useState(false)
+  const [forgeItems, setForgeItems] = useState<ForgeItem[]>([])
   const inventoryUnsubscribeRef = useRef<Unsubscribe | null>(null)
 
   // Dicionário global de itens
@@ -87,6 +108,7 @@ export const InventoryProvider = ({
     if (!userId) {
       setInventory(null)
       setResolvedInventory([])
+      setForgeItems([])
       return
     }
 
@@ -101,9 +123,12 @@ export const InventoryProvider = ({
           setResolvedInventory(
             inventoryService.resolveInventory(data, itemsDict)
           )
+          // NÃO resetamos o forgeItems aqui para manter os itens no forge
         } else {
           setInventory(null)
           setResolvedInventory([])
+          // Só resetamos o forgeItems se não houver inventário
+          setForgeItems([])
         }
       },
       (error) => {
@@ -120,6 +145,82 @@ export const InventoryProvider = ({
       }
     }
   }, [userId, itemsDict])
+
+  // Função para verificar se um item está no forge
+  const isItemInForge = useCallback(
+    (slotIndex: number) => {
+      return forgeItems.some((item) => item.originalSlotIndex === slotIndex)
+    },
+    [forgeItems]
+  )
+
+  // Função para mover item para o forge
+  const moveItemToForge = useCallback(
+    (slotIndex: number, position: { x: number; y: number }) => {
+      // Verifica se o item já está no forge
+      if (isItemInForge(slotIndex)) return
+
+      const slot = resolvedInventory.find((s) => s.index === slotIndex)
+      if (!slot || !slot.item) return
+
+      const newForgeItem: ForgeItem = {
+        id: `forge-${Date.now()}-${Math.random()}`,
+        item: slot.item,
+        position,
+        originalSlotIndex: slotIndex
+      }
+
+      setForgeItems((prev) => [...prev, newForgeItem])
+    },
+    [resolvedInventory, isItemInForge]
+  )
+
+  // Função para mover item dentro do forge
+  const moveItemInForge = useCallback(
+    (itemId: string, newPosition: { x: number; y: number }) => {
+      setForgeItems((prev) =>
+        prev.map((item) =>
+          item.id === itemId ? { ...item, position: newPosition } : item
+        )
+      )
+    },
+    []
+  )
+
+  // Função para retornar item do forge para o inventário
+  const returnItemFromForge = useCallback((itemId: string) => {
+    setForgeItems((prev) => prev.filter((item) => item.id !== itemId))
+  }, [])
+
+  // Função para remover item do forge
+  const removeItemFromForge = useCallback((itemId: string) => {
+    setForgeItems((prev) => prev.filter((item) => item.id !== itemId))
+  }, [])
+
+  // Função para verificar colisão entre itens no forge
+  const checkForgeCollision = useCallback(
+    (itemId: string, position: { x: number; y: number }) => {
+      const collidingItems = forgeItems.filter(
+        (item) =>
+          item.id !== itemId &&
+          Math.abs(item.position.x - position.x) < 50 &&
+          Math.abs(item.position.y - position.y) < 50
+      )
+
+      if (collidingItems.length > 0) {
+        console.log('Colisão detectada no forge entre itens:', {
+          movedItem: forgeItems.find((item) => item.id === itemId)?.item.nome,
+          collidingItems: collidingItems.map((item) => item.item.nome)
+        })
+      }
+    },
+    [forgeItems]
+  )
+
+  // Função para resetar o forge (retornar itens para seus slots originais)
+  const resetForge = useCallback(() => {
+    setForgeItems([])
+  }, [])
 
   const addItem = useCallback(
     async (itemId: string, quantity: number) => {
@@ -212,11 +313,19 @@ export const InventoryProvider = ({
     resolvedInventory,
     equipment: inventory?.equipment || null,
     isLoading,
+    forgeItems,
+    isItemInForge,
     addItem,
     removeItem,
     moveItem,
     equipItem,
-    unequipItem
+    unequipItem,
+    moveItemToForge,
+    moveItemInForge,
+    removeItemFromForge,
+    checkForgeCollision,
+    resetForge,
+    returnItemFromForge
   }
 
   return (

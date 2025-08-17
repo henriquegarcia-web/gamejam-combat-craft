@@ -1,6 +1,7 @@
+import { useEffect } from 'react'
 import * as S from './styles'
 
-import { PlayerStats, Slot } from '@/components'
+import { PlayerStats, Slot, InventoryForgeContent } from '@/components'
 import { useAuth } from '@/contexts/AuthProvider'
 import { useInventory } from '@/contexts/InventoryProvider'
 
@@ -8,9 +9,23 @@ interface IInventoryView {}
 
 const InventoryView = ({}: IInventoryView) => {
   const { playerProfile } = useAuth()
-  const { resolvedInventory, equipment } = useInventory()
+  const {
+    resolvedInventory,
+    equipment,
+    forgeItems,
+    isItemInForge,
+    resetForge
+  } = useInventory()
 
   const playerStats = playerProfile?.stats
+
+  // Reset do forge quando sair da view
+  useEffect(() => {
+    return () => {
+      // Só reseta o forge quando realmente sair da view
+      resetForge()
+    }
+  }, [resetForge])
 
   if (!playerStats) return <>Carregando conteúdo...</>
 
@@ -91,15 +106,17 @@ const InventoryView = ({}: IInventoryView) => {
             key={`slot-${slot.index}`}
             index={slot.index}
             slotKind="inventory"
-            item={slot.item}
-            quantity={slot.quantity}
+            item={slot.item && !isItemInForge(slot.index) ? slot.item : null}
+            quantity={
+              slot.item && !isItemInForge(slot.index) ? slot.quantity : 0
+            }
           />
         ))}
       </S.InventoryWrapper>
 
       <S.InventoryForgeWrapper $url="/assets/panel_border_grey_detail.png">
         <S.InventoryForgeBackdrop />
-        <S.InventoryForgeContent></S.InventoryForgeContent>
+        <InventoryForgeContent />
       </S.InventoryForgeWrapper>
     </S.InventoryView>
   )
