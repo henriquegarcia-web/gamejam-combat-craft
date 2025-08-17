@@ -1,5 +1,5 @@
 import styled, { css } from 'styled-components'
-import { SpriteBackground, SpriteButton } from '@/utils'
+import { SpriteBackground, SpriteButton, theme } from '@/utils'
 
 export const Slot = styled.div`
   position: relative;
@@ -36,7 +36,7 @@ export const SlotActive = styled(SpriteButton)`
   }
 `
 
-export const SlotPlaceholder = styled(SpriteButton)`
+export const SlotPlaceholder = styled(SpriteButton)<{ $isDragOver?: boolean }>`
   display: flex;
   justify-content: center;
   align-items: center;
@@ -71,17 +71,32 @@ export const SlotPlaceholder = styled(SpriteButton)`
       }
     }
   }
+
+  // Estilo quando o item é arrastado sobre o slot
+  ${({ $isDragOver }) =>
+    $isDragOver &&
+    css`
+      background-image: url('/assets/panel_green_detail_corners.png');
+      border: 2px solid ${theme.colors.semantic.success};
+      box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+    `}
 `
 
-export const QuantityBadge = styled.span`
-  z-index: 100;
+export const QuantityBadge = styled.div`
+  z-index: 10;
   position: absolute;
-  bottom: 0;
-  right: 0;
+  bottom: 0px;
+  right: 0px;
   display: flex;
-  padding: 5px;
+  justify-content: center;
+  align-items: center;
+  width: 20px;
+  height: 20px;
+  background-color: ${theme.colors.brand.primary};
   border-radius: 50%;
-
-  background-color: white;
-  color: black;
+  color: ${theme.colors.text.primary};
+  font-size: ${theme.typography.size.xs};
+  font-weight: ${theme.typography.weight.bold};
+  border: 1px solid ${theme.colors.text.contrast};
+  transform: translate(50%, 50%);
 `

@@ -2,9 +2,27 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 
 import { LandingPage, SignIn, SignUp, GameV1 } from '@/screens'
 import { useAuth } from '@/contexts/AuthProvider'
+import { Loader } from '@/components'
 
 const AppRoutes = () => {
-  const { isPlayerLogged } = useAuth()
+  const { isPlayerLogged, isAuthLoading } = useAuth()
+
+  // Enquanto o estado de autenticação estiver sendo verificado, mostra um loader.
+  if (isAuthLoading) {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          height: '100vh',
+          backgroundColor: '#241a0e'
+        }}
+      >
+        <Loader />
+      </div>
+    )
+  }
 
   return (
     <BrowserRouter>

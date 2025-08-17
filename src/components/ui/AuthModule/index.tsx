@@ -16,7 +16,7 @@ const AuthModule = ({ mode, children }: IAuthModule) => {
         <img src="/backgrounds/bg_auth.png" alt="" />
       </S.AuthBackdrop>
       <S.AuthWrapper>
-        <S.AuthContainer url="/assets/panel_brown_dark_corners_a.png">
+        <S.AuthContainer $url="/assets/panel_brown_dark_corners_a.png">
           <S.AuthHeader>
             <Logo size="lg" />
           </S.AuthHeader>

@@ -24,7 +24,7 @@ const PlayerCash = ({ type, value }: IPlayerCash) => {
   return (
     <S.PlayerCash>
       <S.CashIcon>{renderIcon}</S.CashIcon>
-      <S.CashValue url="/assets/panel_brown_dark_corners_b.png">
+      <S.CashValue $url="/assets/panel_brown_dark_corners_b.png">
         {value}
       </S.CashValue>
     </S.PlayerCash>

@@ -24,7 +24,7 @@ const PlayerPoints = ({ type, value }: IPlayerPoints) => {
   return (
     <S.PlayerPoints>
       <S.PointsIcon>{renderIcon}</S.PointsIcon>
-      <S.PointsValue url="/assets/panel_brown_dark_corners_b.png">
+      <S.PointsValue $url="/assets/panel_brown_dark_corners_b.png">
         {value}
       </S.PointsValue>
     </S.PlayerPoints>

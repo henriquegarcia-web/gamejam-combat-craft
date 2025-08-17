@@ -16,7 +16,7 @@ const InventoryView = ({}: IInventoryView) => {
 
   return (
     <S.InventoryView>
-      <S.InventoryStatsWrapper url="/assets/panel_grey_bolts_detail_a.png">
+      <S.InventoryStatsWrapper $url="/assets/panel_grey_bolts_detail_a.png">
         <PlayerStats type="health" value={playerStats.health} />
         <PlayerStats type="agility" value={playerStats.agility} />
         <PlayerStats type="luck" value={playerStats.luck} />
@@ -24,35 +24,32 @@ const InventoryView = ({}: IInventoryView) => {
         <PlayerStats type="defense" value={playerStats.defense} />
       </S.InventoryStatsWrapper>
 
-      <S.InventoryEquipmentWrapper url="/assets/panel_grey_bolts_detail_a.png">
+      <S.InventoryEquipmentWrapper $url="/assets/panel_grey_bolts_detail_a.png">
         <S.EquipmentPrimary>
           <Slot
             slotKind="helmet"
             item={
-              equipment?.helmet
-                ? resolvedInventory.find((s) => s.itemId === equipment.helmet)
-                    ?.item || null
-                : null
+              resolvedInventory.find((s) => s.itemId === equipment?.helmet)
+                ?.item || null
             }
+            index={0} // Índice fictício, pois slots de equipamento não fazem parte do array de items do inventário
             disabled
           />
           <Slot
             slotKind="armor"
             item={
-              equipment?.armor
-                ? resolvedInventory.find((s) => s.itemId === equipment.armor)
-                    ?.item || null
-                : null
+              resolvedInventory.find((s) => s.itemId === equipment?.armor)
+                ?.item || null
             }
+            index={0} // Índice fictício
           />
           <Slot
             slotKind="boots"
             item={
-              equipment?.boots
-                ? resolvedInventory.find((s) => s.itemId === equipment.boots)
-                    ?.item || null
-                : null
+              resolvedInventory.find((s) => s.itemId === equipment?.boots)
+                ?.item || null
             }
+            index={0} // Índice fictício
             disabled
           />
         </S.EquipmentPrimary>
@@ -63,38 +60,36 @@ const InventoryView = ({}: IInventoryView) => {
           <Slot
             slotKind="weapon"
             item={
-              equipment?.weapon
-                ? resolvedInventory.find((s) => s.itemId === equipment.weapon)
-                    ?.item || null
-                : null
+              resolvedInventory.find((s) => s.itemId === equipment?.weapon)
+                ?.item || null
             }
+            index={0} // Índice fictício
           />
           <Slot
             slotKind="shield"
             item={
-              equipment?.shield
-                ? resolvedInventory.find((s) => s.itemId === equipment.shield)
-                    ?.item || null
-                : null
+              resolvedInventory.find((s) => s.itemId === equipment?.shield)
+                ?.item || null
             }
+            index={0} // Índice fictício
             disabled
           />
           <Slot
             slotKind="amulet"
             item={
-              equipment?.amulet
-                ? resolvedInventory.find((s) => s.itemId === equipment.amulet)
-                    ?.item || null
-                : null
+              resolvedInventory.find((s) => s.itemId === equipment?.amulet)
+                ?.item || null
             }
+            index={0} // Índice fictício
           />
         </S.EquipmentSecondary>
       </S.InventoryEquipmentWrapper>
 
-      <S.InventoryWrapper url="/assets/panel_grey_bolts_detail_a.png">
+      <S.InventoryWrapper $url="/assets/panel_grey_bolts_detail_a.png">
         {resolvedInventory.map((slot) => (
           <Slot
             key={`slot-${slot.index}`}
+            index={slot.index}
             slotKind="inventory"
             item={slot.item}
             quantity={slot.quantity}
@@ -102,7 +97,7 @@ const InventoryView = ({}: IInventoryView) => {
         ))}
       </S.InventoryWrapper>
 
-      <S.InventoryForgeWrapper url="/assets/panel_border_grey_detail.png">
+      <S.InventoryForgeWrapper $url="/assets/panel_border_grey_detail.png">
         <S.InventoryForgeBackdrop />
         <S.InventoryForgeContent></S.InventoryForgeContent>
       </S.InventoryForgeWrapper>

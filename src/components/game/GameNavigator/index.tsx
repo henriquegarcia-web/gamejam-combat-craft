@@ -9,7 +9,7 @@ const GameNavigator = ({}: IGameNavigator) => {
   const { activeMenu, handleActiveMenu } = useNavigation()
 
   return (
-    <S.GameNavigator url="/assets/panel_brown_dark_corners_b.png">
+    <S.GameNavigator $url="/assets/panel_brown_dark_corners_b.png">
       {GAME_V1_MENUS_DATA.map((menu: IMenu) => {
         const isActive = activeMenu.menuId === menu.menuId
 

@@ -56,7 +56,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     return (
       <S.Button
-        url={spriteMap[variant][buttonState]}
+        $url={spriteMap[variant][buttonState]}
         ref={ref}
         disabled={disabled || loading}
         size={size}

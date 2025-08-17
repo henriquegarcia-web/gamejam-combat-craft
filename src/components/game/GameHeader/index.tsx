@@ -32,13 +32,13 @@ const GameHeader = ({}: IGameHeader) => {
   if (!playerInfos) return <>Carregando recursos...</>
 
   return (
-    <S.GameHeader url="/assets/panel_brown_dark_corners_b.png">
+    <S.GameHeader $url="/assets/panel_brown_dark_corners_b.png">
       <S.PlayerDatails>
-        <S.PlayerPicture url="/assets/panel_border_grey_detail.png">
+        <S.PlayerPicture $url="/assets/panel_border_grey_detail.png">
           <img src={playerInfos.avatar} alt="" />
         </S.PlayerPicture>
         <S.PlayerInfos>
-          <S.PlayerName url="/assets/panel_grey_bolts_dark.png">
+          <S.PlayerName $url="/assets/panel_grey_bolts_dark.png">
             {playerInfos.nickname}
           </S.PlayerName>
           <S.PlayerPointsWrapper>
@@ -51,7 +51,7 @@ const GameHeader = ({}: IGameHeader) => {
         <S.GameLogoPlank>
           <Logo size="md" />
         </S.GameLogoPlank>
-        <S.GameActiveMenuName url="/assets/panel_brown_dark_corners_b.png">
+        <S.GameActiveMenuName $url="/assets/panel_brown_dark_corners_b.png">
           {activeMenu.menuName}
         </S.GameActiveMenuName>
       </S.GameHeaderAddons>

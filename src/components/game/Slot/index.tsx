@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState, DragEvent } from 'react'
 import * as S from './styles'
 
 import {
@@ -11,9 +11,11 @@ import {
   GiShield
 } from 'react-icons/gi'
 
-import { AnyItem } from '@/utils'
+import { AnyItem, Tier, ArtifactKind } from '@/utils'
+import { useInventory } from '@/contexts/InventoryProvider'
 
 interface ISlot {
+  index: number
   item: AnyItem | null
   quantity?: number
   slotKind:
@@ -27,7 +29,51 @@ interface ISlot {
   disabled?: boolean
 }
 
-const Slot = ({ item, quantity = 0, slotKind, disabled = false }: ISlot) => {
+const Slot = ({
+  index,
+  item,
+  quantity = 0,
+  slotKind,
+  disabled = false
+}: ISlot) => {
+  const { moveItem, isLoading } = useInventory()
+  const [isDragOver, setIsDragOver] = useState(false)
+
+  const handleDragStart = (e: DragEvent<HTMLButtonElement>) => {
+    if (!item) return
+    // Armazena o índice do slot de origem
+    e.dataTransfer.setData('application/json', JSON.stringify({ index }))
+    e.dataTransfer.effectAllowed = 'move'
+  }
+
+  const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'move'
+    setIsDragOver(true)
+  }
+
+  const handleDragLeave = () => {
+    setIsDragOver(false)
+  }
+
+  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    setIsDragOver(false)
+
+    const data = e.dataTransfer.getData('application/json')
+    if (!data) return
+
+    try {
+      const { index: fromIndex } = JSON.parse(data)
+      if (fromIndex !== index) {
+        // Chama a função de realocação no contexto
+        moveItem(fromIndex, index)
+      }
+    } catch (error) {
+      console.error('Falha ao processar o drop do item:', error)
+    }
+  }
+
   const slotIcon = useMemo(() => {
     switch (slotKind) {
       case 'weapon':
@@ -57,11 +103,17 @@ const Slot = ({ item, quantity = 0, slotKind, disabled = false }: ISlot) => {
   }, [item])
 
   return (
-    <S.Slot>
+    <S.Slot
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
       {!!item ? (
         <S.SlotActive
-          url="/assets/panel_grey_bolts_dark.png"
-          disabled={disabled}
+          $url="/assets/panel_grey_bolts_dark.png"
+          disabled={disabled || isLoading}
+          draggable
+          onDragStart={handleDragStart}
         >
           {itemDisplay}
           {slotKind === 'inventory' && quantity > 1 && (
@@ -70,8 +122,9 @@ const Slot = ({ item, quantity = 0, slotKind, disabled = false }: ISlot) => {
         </S.SlotActive>
       ) : (
         <S.SlotPlaceholder
-          url="/assets/panel_grey_bolts_dark.png"
-          disabled={disabled}
+          $url="/assets/panel_grey_bolts_dark.png"
+          disabled={disabled || isLoading}
+          $isDragOver={isDragOver}
         >
           {slotIcon}
         </S.SlotPlaceholder>

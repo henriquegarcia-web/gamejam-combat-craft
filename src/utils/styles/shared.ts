@@ -1,6 +1,6 @@
 import styled, { css } from 'styled-components'
 
-export type SpriteBackgroundType = { url: string }
+export type SpriteBackgroundType = { $url: string }
 
 export const Screen = styled.div`
   display: flex;
@@ -22,15 +22,17 @@ export const View = styled.div`
 `
 
 export const SpriteBackground = styled.div<SpriteBackgroundType>`
-  border-image: url(${({ url }) => url}) 21 21 21 21 fill / 21px 21px 21px 21px;
+  border-image: url(${({ $url }) => $url}) 21 21 21 21 fill / 21px 21px 21px
+    21px;
   padding: 21px 21px 21px 21px;
   transition: 0.3s;
 `
 
 export const SpriteButton = styled.button<SpriteBackgroundType>`
-  border-image: url(${({ url }) => url}) 21 21 21 21 fill / 21px 21px 21px 21px;
+  border-image: url(${({ $url }) => $url}) 21 21 21 21 fill / 21px 21px 21px
+    21px;
   padding: 21px 21px 21px 21px;
   transition: 0.3s;
-  
+
   background-color: transparent;
 `

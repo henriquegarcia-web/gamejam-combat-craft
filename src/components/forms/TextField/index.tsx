@@ -48,7 +48,7 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
       <S.FieldWrapper $full={!!fullWidth}>
         {label && <S.Label htmlFor={fieldId}>{label}</S.Label>}
         <S.InputShell
-          url="/assets/panel_brown_damaged.png"
+          $url="/assets/panel_brown_damaged.png"
           $size={size}
           $error={isError}
           $disabled={disabled}

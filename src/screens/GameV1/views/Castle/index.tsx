@@ -38,7 +38,10 @@ interface INpcInfo {
 
 const NpcInfo = ({ icon, name }: INpcInfo) => {
   return (
-    <S.NpcInfo className="mapInfo" url="/assets/panel_brown_dark_corners_a.png">
+    <S.NpcInfo
+      className="mapInfo"
+      $url="/assets/panel_brown_dark_corners_a.png"
+    >
       <S.NpcInfoIcon>{icon}</S.NpcInfoIcon>
       <S.NpcInfoDetails>
         <b>{name}</b>
