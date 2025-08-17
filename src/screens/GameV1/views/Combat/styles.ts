@@ -3,6 +3,8 @@ import { View } from '@/utils'
 
 export const CombatView = styled(View)`
   display: flex;
+
+  border: 1px solid pink;
 `
 
 // export const OtherTemplateScreen = styled.div`

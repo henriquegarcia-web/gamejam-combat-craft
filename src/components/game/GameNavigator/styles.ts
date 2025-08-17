@@ -2,6 +2,7 @@ import styled, { css } from 'styled-components'
 import { SpriteBackground } from '@/utils'
 
 export const GameNavigator = styled(SpriteBackground)`
+  z-index: 110;
   display: flex;
   column-gap: 10px;
   width: fit-content;

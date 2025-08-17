@@ -48,8 +48,6 @@ export const GameV1Content = styled.div`
   display: flex;
   flex: 1;
   margin: 40px 0 20px 0;
-
-  border: 1px solid pink;
 `
 
 export const GameV1Footer = styled.div`
