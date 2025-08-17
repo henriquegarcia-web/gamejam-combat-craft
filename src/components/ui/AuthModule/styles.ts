@@ -43,27 +43,11 @@ export const AuthContainer = styled(SpriteBackground)`
   padding: 40px;
 `
 
-export const AuthHeader = styled(SpriteBackground)`
+export const AuthHeader = styled.div`
   position: absolute;
   bottom: 100%;
-  margin-bottom: -40px;
+  margin-bottom: -45px;
   display: flex;
-  align-items: center;
-  column-gap: 8px;
-  padding-inline: 25px;
-
-  &,
-  b {
-    font-family: ${theme.typography.family.brand};
-    font-weight: ${theme.typography.weight.bold};
-    font-size: ${theme.typography.size.logoLg};
-    letter-spacing: 1px;
-
-    color: ${theme.colors.text.brand};
-  }
-
-  b {
-  }
 `
 
 export const AuthContent = styled.div`

@@ -1,6 +1,7 @@
 import AuthModule from './ui/AuthModule'
 
 import Loader from './shared/Loader'
+import Logo from './shared/Logo'
 
 import GameHeader from './game/GameHeader'
 import GameNavigator from './game/GameNavigator'
@@ -9,6 +10,7 @@ import PlayerPoints from './game/PlayerPoints'
 import PlayerStats from './game/PlayerStats'
 import PlayerCash from './game/PlayerCash'
 import Slot from './game/Slot'
+import Spawn from './game/Spawn'
 
 import Button from './forms/Button'
 import TextField from './forms/TextField'
@@ -16,6 +18,7 @@ import TextField from './forms/TextField'
 export {
   AuthModule,
   Loader,
+  Logo,
   GameHeader,
   GameNavigator,
   GameSettings,
@@ -23,6 +26,7 @@ export {
   PlayerStats,
   PlayerCash,
   Slot,
+  Spawn,
   Button,
   TextField
 }

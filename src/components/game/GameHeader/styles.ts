@@ -60,25 +60,8 @@ export const GameHeaderAddons = styled.div`
   row-gap: 10px;
 `
 
-export const GameLogoPlank = styled(SpriteBackground)`
+export const GameLogoPlank = styled.div`
   display: flex;
-  align-items: center;
-  column-gap: 8px;
-  width: fit-content;
-  padding: 25px;
-
-  &,
-  b {
-    font-family: ${theme.typography.family.brand};
-    font-weight: ${theme.typography.weight.bold};
-    font-size: ${theme.typography.size.logoMd};
-    letter-spacing: 1px;
-
-    color: ${theme.colors.text.brand};
-  }
-
-  b {
-  }
 `
 
 export const GameActiveMenuName = styled(SpriteBackground)`

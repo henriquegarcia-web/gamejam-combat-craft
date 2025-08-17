@@ -1,5 +1,7 @@
 import * as S from './styles'
 
+import { Logo } from '@/components'
+
 interface IAuthModule {
   mode: 'signin' | 'signup'
   children: React.ReactNode
@@ -15,8 +17,8 @@ const AuthModule = ({ mode, children }: IAuthModule) => {
       </S.AuthBackdrop>
       <S.AuthWrapper>
         <S.AuthContainer url="/assets/panel_brown_dark_corners_a.png">
-          <S.AuthHeader url="/assets/hexagon_grey.png">
-            Combat <GiSwordSpade /> <b>Craft</b>
+          <S.AuthHeader>
+            <Logo size="lg" />
           </S.AuthHeader>
           <S.AuthContent>{children}</S.AuthContent>
         </S.AuthContainer>

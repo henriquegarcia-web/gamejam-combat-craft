@@ -2,6 +2,7 @@ import styled from 'styled-components'
 import { View } from '@/utils'
 
 export const MapView = styled(View)`
+  position: relative;
   display: flex;
 `
 

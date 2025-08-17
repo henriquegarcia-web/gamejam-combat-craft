@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import * as S from './styles'
 import { GiSwordSpade } from 'react-icons/gi'
 
-import { PlayerCash, PlayerPoints } from '@/components'
+import { Logo, PlayerCash, PlayerPoints } from '@/components'
 import { useAuth } from '@/contexts/AuthProvider'
 import { useNavigation } from '@/contexts/NavigationProvider'
 
@@ -48,8 +48,8 @@ const GameHeader = ({}: IGameHeader) => {
         </S.PlayerInfos>
       </S.PlayerDatails>
       <S.GameHeaderAddons>
-        <S.GameLogoPlank url="/assets/hexagon_grey.png">
-          Combat <GiSwordSpade /> <b>Craft</b>
+        <S.GameLogoPlank>
+          <Logo size="md" />
         </S.GameLogoPlank>
         <S.GameActiveMenuName url="/assets/panel_brown_dark_corners_b.png">
           {activeMenu.menuName}

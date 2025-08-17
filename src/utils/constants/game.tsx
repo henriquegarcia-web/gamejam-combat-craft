@@ -31,7 +31,7 @@ export const GAME_V1_MENUS_DATA: IMenu[] = [
     menuName: 'Castle',
     menuIcon: <GiTowerFlag />,
     menuComponent: () => <CastleView />,
-    menuBackdrop: '/backgrounds/bg_game_home.png',
+    menuBackdrop: '/backgrounds/bg_home.png',
     menuEnabled: true
   },
   {
@@ -39,7 +39,7 @@ export const GAME_V1_MENUS_DATA: IMenu[] = [
     menuName: 'Map',
     menuIcon: <GiTreasureMap />,
     menuComponent: () => <MapView />,
-    menuBackdrop: '/backgrounds/bg_resources_map.png',
+    menuBackdrop: '/backgrounds/bg_map.png',
     menuEnabled: true
   },
   {
@@ -47,7 +47,7 @@ export const GAME_V1_MENUS_DATA: IMenu[] = [
     menuName: 'Inventory',
     menuIcon: <GiLockedChest />,
     menuComponent: () => <InventoryView />,
-    menuBackdrop: '/backgrounds/bg_invetory.png',
+    menuBackdrop: '/backgrounds/bg_inventory.png',
     menuEnabled: true
   },
   {
@@ -55,7 +55,7 @@ export const GAME_V1_MENUS_DATA: IMenu[] = [
     menuName: 'Combat Zone',
     menuIcon: <GiAxeSword />,
     menuComponent: () => <CombatView />,
-    menuBackdrop: '/backgrounds/bg_settings.png',
+    menuBackdrop: '/backgrounds/bg_combat.png',
     menuEnabled: true
   },
   {
