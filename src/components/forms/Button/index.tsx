@@ -10,6 +10,7 @@ export interface ButtonProps
   variant?: ButtonVariant
   size?: Size
   fullWidth?: boolean
+  fixed?: boolean
   loading?: boolean
   disabled?: boolean
   hasError?: boolean
@@ -35,7 +36,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     {
       variant = 'primary',
       size = 'md',
-      fullWidth,
+      fullWidth = false,
+      fixed = false,
       loading = false,
       disabled = false,
       hasError = false,
@@ -53,20 +55,25 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     }, [hasError, loading, disabled])
 
     return (
-      <S.ButtonWrapper size={size} $full={!!fullWidth} >
-        <S.Button ref={ref} disabled={disabled || loading} {...rest} />
-        <S.ButtonBG url={spriteMap[variant][buttonState]} $disabled={disabled}>
-          {loading ? (
-            <Loader />
-          ) : (
-            <>
-              {leftIcon}
-              <span>{children}</span>
-              {rightIcon}
-            </>
-          )}
-        </S.ButtonBG>
-      </S.ButtonWrapper>
+      <S.Button
+        url={spriteMap[variant][buttonState]}
+        ref={ref}
+        disabled={disabled || loading}
+        size={size}
+        $full={!!fullWidth}
+        $fixed={!!fixed}
+        {...rest}
+      >
+        {loading ? (
+          <Loader />
+        ) : (
+          <>
+            {leftIcon}
+            <span>{children}</span>
+            {rightIcon}
+          </>
+        )}
+      </S.Button>
     )
   }
 )

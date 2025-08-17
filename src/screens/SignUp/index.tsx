@@ -8,7 +8,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { AuthModule, Button, TextField } from '@/components'
 import { playerRegisterSchema, PlayerRegisterSchemaType } from '@/utils'
 import { useAuth } from '@/contexts/AuthProvider'
-import { AuthAnnoucement } from '@/components/ui/AuthModule/styles'
+import { AuthAnnoucement, AuthForm } from '@/components/ui/AuthModule/styles'
 
 const SignUpScreen = () => {
   const navigate = useNavigate()
@@ -35,10 +35,7 @@ const SignUpScreen = () => {
 
   return (
     <AuthModule mode="signup">
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
-      >
+      <AuthForm onSubmit={handleSubmit(onSubmit)}>
         <TextField
           placeholder="Username"
           startAdornment={<FaUserAlt />}
@@ -76,13 +73,14 @@ const SignUpScreen = () => {
           type="submit"
           variant="primary"
           size="lg"
+          fixed
           loading={isButtonLoading}
           disabled={isButtonDisabled}
           hasError={Object.keys(errors).length !== 0}
         >
           {isSubmitting ? 'Creating...' : 'Create Account'}
         </Button>
-      </form>
+      </AuthForm>
     </AuthModule>
   )
 }

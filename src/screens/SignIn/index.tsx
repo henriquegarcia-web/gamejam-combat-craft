@@ -9,7 +9,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { AuthModule, Button, TextField } from '@/components'
 import { playerLoginSchema, PlayerLoginSchemaType } from '@/utils'
 import { useAuth } from '@/contexts/AuthProvider'
-import { AuthAnnoucement } from '@/components/ui/AuthModule/styles'
+import { AuthAnnoucement, AuthForm } from '@/components/ui/AuthModule/styles'
 
 const SignInScreen = () => {
   const navigate = useNavigate()
@@ -44,10 +44,7 @@ const SignInScreen = () => {
 
   return (
     <AuthModule mode="signin">
-      <form
-        onSubmit={onSubmitWrapper}
-        style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
-      >
+      <AuthForm onSubmit={onSubmitWrapper}>
         <TextField
           placeholder="Playername"
           startAdornment={<FaUserAlt />}
@@ -85,6 +82,7 @@ const SignInScreen = () => {
           type="submit"
           variant="primary"
           size="lg"
+          fixed
           loading={isButtonLoading}
           disabled={isButtonDisabled}
           hasError={Object.keys(errors).length !== 0}
@@ -95,7 +93,7 @@ const SignInScreen = () => {
             ? 'Continue'
             : 'Connect'}
         </Button>
-      </form>
+      </AuthForm>
     </AuthModule>
   )
 }

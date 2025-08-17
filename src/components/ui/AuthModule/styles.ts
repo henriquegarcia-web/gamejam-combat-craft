@@ -99,3 +99,11 @@ export const AuthAnnoucement = styled.div<{ type?: 'default' | 'warning' }>`
     return map[type]
   }}
 `
+
+export const AuthForm = styled.form`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+`
+

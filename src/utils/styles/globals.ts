@@ -36,10 +36,28 @@ const GlobalStyle = createGlobalStyle`
       -webkit-text-fill-color: #000000 !important; 
       transition: background-color 5000s ease-in-out 0s; 
     }
+
+    cursor: url('/assets/cursor/cursor_default.png'), auto;
   }
 
   scroll-behavior: smooth;
 
+  html, body,  button, a, input,
+  .disabled, a:disabled, input:disabled {
+    cursor: url('/assets/cursor/cursor_default.png'), auto;
+  }
+
+  button:hover, a:hover, input:hover, .hover:hover {
+    cursor: url('/assets/cursor/cursor_hover.png'), auto;
+  }
+
+  button:disabled {
+    cursor: url('/assets/cursor/cursor_not_allowed.png'), auto;
+  }
+
+  .combat:hover {
+    cursor: url('/assets/cursor/cursor_combat.png'), auto;
+  }
 
   /* ::-webkit-scrollbar {
     width: 4px;

@@ -9,7 +9,7 @@ export const GameNavigator = styled(SpriteBackground)`
   padding: 18px;
 `
 
-export const GameNavigatorItem = styled.div<{ $active: boolean }>`
+export const GameNavigatorItem = styled.button<{ $active: boolean }>`
   display: flex;
   justify-content: center;
   align-items: center;
@@ -24,6 +24,7 @@ export const GameNavigatorItem = styled.div<{ $active: boolean }>`
     color: rgb(70 70 70);
   }
 
+  background-color: transparent;
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;

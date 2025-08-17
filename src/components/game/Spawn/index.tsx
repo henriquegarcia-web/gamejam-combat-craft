@@ -1,5 +1,8 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+
 import * as S from './styles'
+
+import { GAME_MAP_CONFIG } from '@/utils/constants/game'
 
 export type SpawnType =
   | 'wood_01'
@@ -18,30 +21,49 @@ export interface ISpawn {
 }
 
 const Spawn = ({ type, top, left, size }: ISpawn) => {
-  const spawnImage = useMemo(() => {
-    switch (type) {
-      case 'wood_01':
-        return '/assets/tiles/map_tile_tree_02.png'
-      case 'wood_02':
-        return '/assets/tiles/map_tile_tree_02.png'
-      case 'rock_01':
-        return '/assets/tiles/map_tile_rock_01.png'
-      case 'rock_02':
-        return '/assets/tiles/map_tile_rock_02.png'
-      case 'metal':
-        return '/assets/tiles/map_tile_metal_rock.png'
-      case 'gold':
-        return '/assets/tiles/map_tile_gold_rock.png'
-      case 'cristal':
-        return '/assets/tiles/map_tile_cristal_rock.png'
+  const [hp, setHp] = useState(100)
+  const [isDestroyed, setIsDestroyed] = useState(false)
+  const [isCollected, setIsCollected] = useState(false)
+  const [isShaking, setIsShaking] = useState(false)
 
-      default:
-        return 'rock_01'
+  const { asset, drop } = GAME_MAP_CONFIG[type]
+
+  const handleClick = () => {
+    if (isCollected) return
+
+    if (!isDestroyed) {
+      setIsShaking(true)
+      setHp((prev) => Math.max(prev - 25, 0))
+    } else {
+      console.log(`Item ${type} coletado!`)
+      setIsCollected(true)
     }
-  }, [type])
+  }
+
+  useEffect(() => {
+    if (!isShaking) return
+    const t = setTimeout(() => setIsShaking(false), 200)
+    return () => clearTimeout(t)
+  }, [isShaking])
+
+  useEffect(() => {
+    if (hp === 0 && !isDestroyed) setIsDestroyed(true)
+  }, [hp, isDestroyed])
+
+  useEffect(() => {
+    if (!isDestroyed || isCollected) return
+    const t = setTimeout(() => setIsCollected(true), 10000)
+    return () => clearTimeout(t)
+  }, [isDestroyed, isCollected])
+
+  if (isCollected) return null
 
   return (
-    <S.Spawn
+    <S.SpawnWrapper
+      role="button"
+      aria-label={type}
+      onClick={handleClick}
+      className={isDestroyed ? 'drop' : undefined}
       style={{
         top: `${top}px`,
         left: `${left}px`,
@@ -49,8 +71,15 @@ const Spawn = ({ type, top, left, size }: ISpawn) => {
         height: `${size}px`
       }}
     >
-      <S.SpawnImage src={spawnImage} alt="Item aleatório" />
-    </S.Spawn>
+      <S.ShakeLayer className={isShaking ? 'shake' : undefined}>
+        {hp < 100 && !isDestroyed && (
+          <S.HealthBar>
+            <S.HealthFill style={{ width: `${hp}%` }} />
+          </S.HealthBar>
+        )}
+        <S.SpawnImage src={isDestroyed ? drop : asset} alt={type} />
+      </S.ShakeLayer>
+    </S.SpawnWrapper>
   )
 }
 

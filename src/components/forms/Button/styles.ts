@@ -1,18 +1,28 @@
 // styles.ts
 import styled, { css } from 'styled-components'
-import { theme, Size, SpriteBackground } from '@/utils'
+import { theme, Size, SpriteBackground, SpriteButton } from '@/utils'
 
-export const ButtonWrapper = styled.div<{
+export const Button = styled(SpriteButton)<{
   size: Size
-
   $full?: boolean
+  $fixed?: boolean
 }>`
-  position: relative;
   display: flex;
-  width: ${({ $full }) => ($full ? '100%' : 'fit-content')};
-  min-width: 180px;
-  margin: 0 auto;
-  transition: 0.2s;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: ${({ $full }) => ($full ? '100%' : 'fit-content')};
+  min-width: ${({ $fixed }) => ($fixed ? '180px' : 'fit-content')};
+  height: 100%;
+  padding: 0 21px;
+
+  span,
+  svg {
+    pointer-events: none;
+    font-family: ${theme.typography.family.title};
+
+    color: ${theme.colors.button.active};
+  }
 
   ${({ size }) => {
     const map = {
@@ -35,36 +45,10 @@ export const ButtonWrapper = styled.div<{
   &:hover {
     transform: rotate(-2deg);
   }
-`
-
-export const Button = styled.button`
-  z-index: 101;
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
 
   &:disabled {
-    cursor: not-allowed;
-  }
-
-  background: transparent;
-`
-
-export const ButtonBG = styled(SpriteBackground)<{ $disabled?: boolean }>`
-  z-index: 100;
-  position: absolute;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  height: 100%;
-  padding: 0 21px;
-
-  span {
-    font-family: ${theme.typography.family.title};
-
-    color: ${({ $disabled }) =>
-      $disabled ? theme.colors.button.inactive : theme.colors.button.active};
+    span {
+      color: ${theme.colors.button.inactive};
+    }
   }
 `
