@@ -1,74 +1,67 @@
 import { useMemo } from 'react'
-
 import * as S from './styles'
+
 import {
   GiCrossedSwords,
   GiVisoredHelm,
-  GiAxeSword,
   GiRing,
   GiBreastplate,
   GiSwapBag,
-  GiLegArmor,
   GiPotionBall,
+  GiLegArmor,
   GiShield
 } from 'react-icons/gi'
 
-import { EquipmentType, SlotType, WeaponType } from '@/utils'
+import { AnyItem, Tier, ArtifactKind } from '@/utils'
 
 interface ISlot {
-  type: SlotType
-  weaponType?: WeaponType
-  equipmentType?: EquipmentType
-  itemId?: string
+  item: AnyItem | null
+  slotKind:
+    | 'weapon'
+    | 'shield'
+    | 'amulet'
+    | 'helmet'
+    | 'armor'
+    | 'boots'
+    | 'inventory'
+  disabled?: boolean
 }
 
-const Slot = ({ type, weaponType, equipmentType, itemId }: ISlot) => {
-  const slotPlaceholderIcon = useMemo(() => {
-    if (type === 'weapon' && !weaponType) return null
-    if (type === 'equipment' && !equipmentType) return null
-
-    switch (type) {
+const Slot = ({ item, slotKind, disabled = false }: ISlot) => {
+  const itemIcon = useMemo(() => {
+    switch (slotKind) {
       case 'weapon':
-        switch (weaponType) {
-          case 'weapon':
-            return <GiCrossedSwords />
-          case 'shield':
-            return <GiShield />
-          case 'amulet':
-            return <GiRing />
-          default:
-            return <GiSwapBag />
-        }
-      case 'equipment':
-        switch (equipmentType) {
-          case 'helmet':
-            return <GiVisoredHelm />
-          case 'armor':
-            return <GiBreastplate />
-          case 'boots':
-            return <GiLegArmor />
-          default:
-            return <GiSwapBag />
-        }
-      case 'consumable':
-        return <GiPotionBall />
-      case 'material':
-        return <GiSwapBag />
-
+        return <GiCrossedSwords />
+      case 'shield':
+        return <GiShield />
+      case 'amulet':
+        return <GiRing />
+      case 'helmet':
+        return <GiVisoredHelm />
+      case 'armor':
+        return <GiBreastplate />
+      case 'boots':
+        return <GiLegArmor />
       default:
         return <GiSwapBag />
     }
-  }, [type, weaponType, equipmentType])
+  }, [slotKind])
 
   return (
     <S.Slot>
-      {!!itemId ? (
-        <S.SlotActive url="/assets/panel_grey_bolts_dark.png">
+      {!!item ? (
+        <S.SlotActive
+          url="/assets/panel_grey_bolts_dark.png"
+          disabled={disabled}
+        >
           <img src="/assets/inventory/slot_active.png" alt="" />
         </S.SlotActive>
       ) : (
-        <S.SlotPlaceholder url="/assets/panel_grey_bolts_dark.png">
-          {slotPlaceholderIcon}
+        <S.SlotPlaceholder
+          url="/assets/panel_grey_bolts_dark.png"
+          disabled={disabled}
+        >
+          {itemIcon}
         </S.SlotPlaceholder>
       )}
     </S.Slot>

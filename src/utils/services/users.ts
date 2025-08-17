@@ -21,7 +21,8 @@ import {
   IPlayerEquipment,
   IPlayerResources,
   PlayerLoginSchemaType,
-  PlayerRegisterSchemaType
+  PlayerRegisterSchemaType,
+  createInitialInventory
 } from '@/utils'
 
 import { USERS_COLLECTION } from './collections'
@@ -96,14 +97,8 @@ export const playersService = {
     }
 
     // Inventário e equipamentos iniciais
-    const inventory: IPlayerInventory = {
-      items: [],
-      equipment: {
-        weapon: null,
-        armor: null,
-        amulet: null
-      }
-    }
+    const initialInventory = createInitialInventory()
+    const inventory: IPlayerInventory = initialInventory
 
     const newPlayer: IPlayer = {
       id: newPlayerRef.key!,

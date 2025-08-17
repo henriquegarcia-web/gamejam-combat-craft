@@ -28,27 +28,23 @@ const InventoryView = ({}: IInventoryView) => {
 
       <S.InventoryEquipmentWrapper url="/assets/panel_grey_bolts_detail_a.png">
         <S.EquipmentPrimary>
-          <Slot type="equipment" equipmentType="helmet" />
-          <Slot type="equipment" equipmentType="armor" />
-          <Slot type="equipment" equipmentType="boots" />
+          <Slot slotKind="helmet" item={null} disabled />
+          <Slot slotKind="armor" item={null} />
+          <Slot slotKind="boots" item={null} disabled />
         </S.EquipmentPrimary>
         <S.EquipmentCenter>
           <img src="/assets/inventory/player_silhouette.png" alt="" />
         </S.EquipmentCenter>
         <S.EquipmentSecondary>
-          <Slot type="weapon" weaponType="weapon" />
-          <Slot type="weapon" weaponType="shield" />
-          <Slot type="weapon" weaponType="amulet" />
+          <Slot slotKind="weapon" item={null} />
+          <Slot slotKind="shield" item={null} disabled />
+          <Slot slotKind="amulet" item={null} />
         </S.EquipmentSecondary>
       </S.InventoryEquipmentWrapper>
 
       <S.InventoryWrapper url="/assets/panel_grey_bolts_detail_a.png">
         {inventorySlots.map((item, index) => (
-          <Slot
-            key={`slot-${item}`}
-            type="material"
-            itemId={index === 0 ? item.toString() : undefined}
-          />
+          <Slot key={`slot-${item}`} slotKind="inventory" item={null} />
         ))}
       </S.InventoryWrapper>
 

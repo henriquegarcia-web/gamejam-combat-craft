@@ -1,13 +1,18 @@
 import styled, { css } from 'styled-components'
-import { SpriteBackground } from '@/utils'
+import { SpriteBackground, SpriteButton } from '@/utils'
 
-export const Slot = styled.div`
+export const Slot = styled.button`
   display: flex;
   width: 66px;
   height: 66px;
+  background-color: transparent;
+
+  svg {
+    pointer-events: none;
+  }
 `
 
-export const SlotActive = styled(SpriteBackground)`
+export const SlotActive = styled(SpriteButton)`
   display: flex;
   justify-content: center;
   align-items: center;
@@ -31,7 +36,7 @@ export const SlotActive = styled(SpriteBackground)`
   }
 `
 
-export const SlotPlaceholder = styled(SpriteBackground)`
+export const SlotPlaceholder = styled(SpriteButton)`
   display: flex;
   justify-content: center;
   align-items: center;
@@ -51,6 +56,19 @@ export const SlotPlaceholder = styled(SpriteBackground)`
     svg {
       color: rgb(35 35 35);
       opacity: 0.55;
+    }
+  }
+
+  &:disabled {
+    svg {
+      pointer-events: none;
+    }
+
+    &:hover {
+      svg {
+        color: rgb(35 35 35);
+        opacity: 0.35;
+      }
     }
   }
 `
