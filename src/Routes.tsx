@@ -17,8 +17,8 @@ const AppRoutes = () => {
       <Routes>
         {/* =============================================================== */}
 
-        <Route path="/" element={<LandingPage />} />
-        <Route path="*" element={<Navigate to="/" />} />
+        <Route path="/" element={<Navigate to="/sign-in" />} />
+        <Route path="*" element={<Navigate to="/sign-in" />} />
 
         {/* =============================================================== */}
 

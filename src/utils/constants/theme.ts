@@ -6,6 +6,7 @@ export const theme = {
     },
     semantic: {
       danger: '#d1321a',
+      dangerHover: '#b71c1c',
       success: '#3F6B44',
       warning: '#fdff21'
     },
@@ -18,6 +19,10 @@ export const theme = {
     button: {
       active: '#e3e7e1',
       inactive: '#3a2e26ff'
+    },
+    border: {
+      primary: '#7B5E3B',
+      secondary: '#4A3F35'
     },
     rarity: {
       common: '#9A9A9A',
