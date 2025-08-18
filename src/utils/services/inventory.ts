@@ -512,15 +512,36 @@ export const inventoryService = {
 
       // Preserva o itemId original para evitar perda de referência
       const itemIdToMove = itemSlot.itemId
+      const originalQuantity = itemSlot.quantity
+
+      console.log('Moving item to forge - before operation:', {
+        inventorySlot: {
+          index: slotIndex,
+          itemId: itemIdToMove,
+          quantity: originalQuantity
+        },
+        forgeSlot: {
+          index: forgeSlotIndex,
+          itemId: forgeSlot.itemId,
+          quantity: forgeSlot.quantity
+        }
+      })
 
       // Remove uma unidade do inventário
       if (itemSlot.quantity <= 1) {
         // Se só tem 1 item, remove completamente
         itemSlot.itemId = null
         itemSlot.quantity = 0
+        console.log('Removed last item from inventory slot:', slotIndex)
       } else {
         // Remove apenas 1 unidade
         itemSlot.quantity -= 1
+        console.log(
+          'Removed 1 unit from inventory slot:',
+          slotIndex,
+          'new quantity:',
+          itemSlot.quantity
+        )
       }
 
       // Adiciona o item na forja (sempre quantidade 1)
@@ -529,16 +550,17 @@ export const inventoryService = {
       forgeSlot.position = position
       forgeSlot.originalSlotIndex = slotIndex
 
-      console.log('Moving item to forge:', {
+      console.log('Moving item to forge - after operation:', {
         fromSlot: {
           index: slotIndex,
-          itemId: itemIdToMove,
+          itemId: itemSlot.itemId,
           quantity: itemSlot.quantity
         },
         toForgeSlot: {
           index: forgeSlotIndex,
           itemId: forgeSlot.itemId,
-          quantity: forgeSlot.quantity
+          quantity: forgeSlot.quantity,
+          originalSlotIndex: forgeSlot.originalSlotIndex
         }
       })
 
@@ -562,6 +584,7 @@ export const inventoryService = {
         slotIndex,
         forgeSlotIndex,
         itemId: itemIdToMove,
+        originalQuantity,
         newInventoryState:
           inventoryService.createInventoryBackup(updatedInventory)
       })
@@ -641,23 +664,32 @@ export const inventoryService = {
     if (targetSlot.itemId === itemIdToReturn) {
       // Mesmo tipo de item, incrementa quantidade
       targetSlot.quantity += 1
+
+      console.log('Returning item from forge - merged with existing:', {
+        fromForgeSlot: { index: forgeSlotIndex, itemId: itemIdToReturn },
+        toSlot: {
+          index: targetSlotIndex,
+          itemId: targetSlot.itemId,
+          quantity: targetSlot.quantity
+        }
+      })
     } else if (!targetSlot.itemId) {
       // Slot vazio, adiciona o item
       targetSlot.itemId = itemIdToReturn
       targetSlot.quantity = 1
+
+      console.log('Returning item from forge - added to empty slot:', {
+        fromForgeSlot: { index: forgeSlotIndex, itemId: itemIdToReturn },
+        toSlot: {
+          index: targetSlotIndex,
+          itemId: targetSlot.itemId,
+          quantity: targetSlot.quantity
+        }
+      })
     } else {
-      // Slot ocupado com item diferente, não pode fazer o merge
+      // Slot ocupado com item diferente, não pode retornar
       throw new Error('Slot de destino ocupado com item diferente')
     }
-
-    console.log('Returning item from forge:', {
-      fromForgeSlot: { index: forgeSlotIndex, itemId: itemIdToReturn },
-      toSlot: {
-        index: targetSlotIndex,
-        itemId: targetSlot.itemId,
-        quantity: targetSlot.quantity
-      }
-    })
 
     // Limpa o slot da forja
     forgeSlot.itemId = null
@@ -747,15 +779,42 @@ export const inventoryService = {
             console.log(
               `Returned item ${itemIdToReturn} to empty slot ${originalSlot.index}`
             )
+          } else {
+            // Slot ocupado com item diferente, não pode retornar
+            console.warn(
+              `Cannot return item ${itemIdToReturn} to slot ${originalSlot.index} - different item exists: ${originalSlot.itemId}`
+            )
+            continue // Pula este item, mantém na forja
           }
+        } else {
+          // Slot original não encontrado, mantém na forja
+          console.warn(
+            `Original slot ${forgeSlot.originalSlotIndex} not found for item ${forgeSlot.itemId}, keeping in forge`
+          )
+          continue
         }
       }
 
-      // Limpa o slot da forja
-      forgeSlot.itemId = null
-      forgeSlot.quantity = 0
-      forgeSlot.position = { x: 0, y: 0 }
-      forgeSlot.originalSlotIndex = null
+      // Limpa o slot da forja apenas se o item foi retornado com sucesso
+      if (
+        forgeSlot.itemId &&
+        forgeSlot.originalSlotIndex &&
+        forgeSlot.originalSlotIndex > 0
+      ) {
+        const originalSlot = newItems.find(
+          (s) => s.index === forgeSlot.originalSlotIndex
+        )
+        if (
+          originalSlot &&
+          (originalSlot.itemId === forgeSlot.itemId || !originalSlot.itemId)
+        ) {
+          // Limpa o slot da forja apenas se o item foi retornado com sucesso
+          forgeSlot.itemId = null
+          forgeSlot.quantity = 0
+          forgeSlot.position = { x: 0, y: 0 }
+          forgeSlot.originalSlotIndex = null
+        }
+      }
     }
 
     await update(ref(db, `${USERS_COLLECTION}/${userId}/inventory`), {

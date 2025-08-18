@@ -17,6 +17,7 @@ const InventoryForgeContent = ({}: IInventoryForgeContent) => {
   const [draggedForgeSlotIndex, setDraggedForgeSlotIndex] = useState<
     number | null
   >(null)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const forgeRef = useRef<HTMLDivElement>(null)
 
   const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
@@ -36,9 +37,10 @@ const InventoryForgeContent = ({}: IInventoryForgeContent) => {
     setIsDragOver(false)
   }
 
-  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
+  const handleDrop = async (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault()
     setIsDragOver(false)
+    setErrorMessage(null)
 
     if (!forgeRef.current) return
 
@@ -51,6 +53,7 @@ const InventoryForgeContent = ({}: IInventoryForgeContent) => {
       if (type === 'inventory') {
         // Verifica se pode adicionar mais itens na forja
         if (!canAddToForge()) {
+          setErrorMessage('Forja cheia! Máximo de 10 itens.')
           console.log('Forja cheia! Máximo de 10 itens.')
           return
         }
@@ -58,6 +61,7 @@ const InventoryForgeContent = ({}: IInventoryForgeContent) => {
         // Encontra um slot vazio na forja
         const emptyForgeSlot = resolvedForge.find((slot) => !slot.itemId)
         if (!emptyForgeSlot) {
+          setErrorMessage('Nenhum slot vazio na forja!')
           console.log('Nenhum slot vazio na forja!')
           return
         }
@@ -69,8 +73,15 @@ const InventoryForgeContent = ({}: IInventoryForgeContent) => {
           y: e.clientY - rect.top
         }
 
+        console.log('Moving item to forge:', {
+          slotIndex,
+          forgeSlotIndex: emptyForgeSlot.index,
+          position
+        })
+
         // Move o item para o forge
-        moveItemToForge(slotIndex, emptyForgeSlot.index, position)
+        await moveItemToForge(slotIndex, emptyForgeSlot.index, position)
+        console.log('Item moved to forge successfully')
       } else if (type === 'forge' && draggedForgeSlotIndex) {
         // Item do forge sendo reposicionado
         const rect = forgeRef.current.getBoundingClientRect()
@@ -79,17 +90,26 @@ const InventoryForgeContent = ({}: IInventoryForgeContent) => {
           y: e.clientY - rect.top
         }
 
+        console.log('Moving item in forge:', {
+          forgeSlotIndex: draggedForgeSlotIndex,
+          newPosition: position
+        })
+
         // Move o item para a nova posição
-        moveItemInForge(draggedForgeSlotIndex, position)
+        await moveItemInForge(draggedForgeSlotIndex, position)
+        console.log('Item moved in forge successfully')
 
         setDraggedForgeSlotIndex(null)
       }
     } catch (error) {
+      const errorMsg =
+        error instanceof Error ? error.message : 'Erro desconhecido'
+      setErrorMessage(`Falha ao processar o drop: ${errorMsg}`)
       console.error('Falha ao processar o drop do item no forge:', error)
     }
   }
 
-  const handleForgeItemDoubleClick = (forgeSlotIndex: number) => {
+  const handleForgeItemDoubleClick = async (forgeSlotIndex: number) => {
     // Duplo clique retorna o item para o inventário (slot original)
     const forgeSlot = resolvedForge.find(
       (slot) => slot.index === forgeSlotIndex
@@ -100,7 +120,21 @@ const InventoryForgeContent = ({}: IInventoryForgeContent) => {
       forgeSlot.originalSlotIndex &&
       forgeSlot.originalSlotIndex > 0
     ) {
-      returnItemFromForge(forgeSlotIndex, forgeSlot.originalSlotIndex)
+      try {
+        setErrorMessage(null)
+        console.log('Returning item from forge:', {
+          forgeSlotIndex,
+          targetSlotIndex: forgeSlot.originalSlotIndex
+        })
+
+        await returnItemFromForge(forgeSlotIndex, forgeSlot.originalSlotIndex)
+        console.log('Item returned from forge successfully')
+      } catch (error) {
+        const errorMsg =
+          error instanceof Error ? error.message : 'Erro desconhecido'
+        setErrorMessage(`Falha ao retornar item: ${errorMsg}`)
+        console.error('Erro ao retornar item da forja:', error)
+      }
     }
   }
 
@@ -141,6 +175,7 @@ const InventoryForgeContent = ({}: IInventoryForgeContent) => {
         onDragStart={(e) => handleForgeItemDragStart(e, forgeSlot.index)}
         onDragEnd={handleForgeItemDragEnd}
         onDoubleClick={() => handleForgeItemDoubleClick(forgeSlot.index)}
+        title={`${item.nome} (Slot original: ${forgeSlot.originalSlotIndex})`}
       >
         {itemDisplay}
       </S.ForgeItem>
@@ -156,6 +191,11 @@ const InventoryForgeContent = ({}: IInventoryForgeContent) => {
       $isDragOver={isDragOver}
     >
       {resolvedForge.map(renderForgeItem)}
+
+      {errorMessage && (
+        <S.ForgeErrorMessage>{errorMessage}</S.ForgeErrorMessage>
+      )}
+
       {!canAddToForge() && (
         <S.ForgeFullMessage>
           Forja cheia! Máximo de 10 itens.

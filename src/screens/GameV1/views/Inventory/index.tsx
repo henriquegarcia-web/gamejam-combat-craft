@@ -13,7 +13,6 @@ const InventoryView = ({}: IInventoryView) => {
     resolvedInventory,
     equipment,
     // forgeItems,
-    isItemInForge,
     resetForge
   } = useInventory()
 
@@ -106,10 +105,8 @@ const InventoryView = ({}: IInventoryView) => {
             key={`slot-${slot.index}`}
             index={slot.index}
             slotKind="inventory"
-            item={slot.item && !isItemInForge(slot.index) ? slot.item : null}
-            quantity={
-              slot.item && !isItemInForge(slot.index) ? slot.quantity : 0
-            }
+            item={slot.item || null}
+            quantity={slot.quantity || 0}
           />
         ))}
       </S.InventoryWrapper>

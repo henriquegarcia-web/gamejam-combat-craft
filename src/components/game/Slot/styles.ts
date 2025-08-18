@@ -100,3 +100,28 @@ export const QuantityBadge = styled.div`
   border: 1px solid ${theme.colors.text.contrast};
   transform: translate(50%, 50%);
 `
+
+export const ForgeIndicator = styled.div`
+  z-index: 10;
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 20px;
+  height: 20px;
+  background-color: ${theme.colors.semantic.warning};
+  border-radius: 50%;
+  color: ${theme.colors.text.contrast};
+  font-size: 12px;
+  font-weight: ${theme.typography.weight.bold};
+  border: 1px solid ${theme.colors.text.contrast};
+  transform: translate(-50%, -50%);
+  cursor: help;
+
+  &:hover {
+    background-color: ${theme.colors.semantic.warningHover};
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+`

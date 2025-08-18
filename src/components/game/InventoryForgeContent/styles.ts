@@ -94,3 +94,71 @@ export const ForgeFullMessage = styled.div`
   z-index: 5;
   pointer-events: none;
 `
+
+export const ForgeErrorMessage = styled.div`
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 0, 0, 0.9);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: bold;
+  text-align: center;
+  z-index: 15;
+  max-width: 80%;
+  word-wrap: break-word;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  animation: slideDown 0.3s ease-out;
+
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateX(-50%) translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  }
+`
+
+export const DebugButton = styled.button`
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  border: 1px solid #666;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 10px;
+  cursor: pointer;
+  z-index: 20;
+  
+  &:hover {
+    background: rgba(0, 0, 0, 0.9);
+    border-color: #888;
+  }
+`
+
+export const CleanupButton = styled.button`
+  position: absolute;
+  bottom: 10px;
+  right: 120px;
+  background: rgba(255, 165, 0, 0.8);
+  color: white;
+  border: 1px solid #ff8c00;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 10px;
+  cursor: pointer;
+  z-index: 20;
+  
+  &:hover {
+    background: rgba(255, 165, 0, 0.9);
+    border-color: #ffa500;
+  }
+`

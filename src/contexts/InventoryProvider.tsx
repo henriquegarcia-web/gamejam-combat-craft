@@ -68,9 +68,9 @@ interface IInventoryContextData {
   resetForge: () => Promise<void>
 
   // Utilitários
-  isItemInForge: (slotIndex: number) => boolean
   canAddToForge: () => boolean
   getForgeSlotByOriginalIndex: (originalSlotIndex: number) => ForgeSlot | null
+  debugInventoryState: () => void
 }
 
 export const InventoryContext = createContext<IInventoryContextData>(
@@ -170,16 +170,6 @@ export const InventoryProvider = ({
     }
   }, [userId, itemsDict])
 
-  // Função para verificar se um item está no forge
-  const isItemInForge = useCallback(
-    (slotIndex: number) => {
-      return resolvedForge.some(
-        (slot) => slot.originalSlotIndex === slotIndex && slot.itemId
-      )
-    },
-    [resolvedForge]
-  )
-
   // Função para verificar se pode adicionar mais itens na forja
   const canAddToForge = useCallback(() => {
     // Verifica se há slots vazios (sem itemId ou com itemId null)
@@ -197,6 +187,38 @@ export const InventoryProvider = ({
     },
     [resolvedForge]
   )
+
+  // Função de debug para diagnosticar problemas de renderização
+  const debugInventoryState = useCallback(() => {
+    console.log('=== INVENTORY DEBUG ===')
+    console.log('Resolved Inventory:', resolvedInventory)
+    console.log('Resolved Forge:', resolvedForge)
+
+    // Verifica itens que estão na forja
+    resolvedForge.forEach((forgeSlot) => {
+      if (forgeSlot.itemId && forgeSlot.originalSlotIndex) {
+        const originalSlot = resolvedInventory.find(
+          (s) => s.index === forgeSlot.originalSlotIndex
+        )
+        console.log(`Forge slot ${forgeSlot.index}:`, {
+          itemId: forgeSlot.itemId,
+          originalSlotIndex: forgeSlot.originalSlotIndex,
+          originalSlotQuantity: originalSlot?.quantity ?? 0,
+          originalSlotItemId: originalSlot?.itemId
+        })
+      }
+    })
+
+    // Verifica slots do inventário
+    resolvedInventory.forEach((slot) => {
+      console.log(`Inventory slot ${slot.index}:`, {
+        itemId: slot.itemId,
+        quantity: slot.quantity,
+        hasItem: !!slot.itemId && slot.quantity > 0
+      })
+    })
+    console.log('=== END DEBUG ===')
+  }, [resolvedInventory, resolvedForge])
 
   // Função para mover item para o forge
   const moveItemToForge = useCallback(
@@ -418,9 +440,9 @@ export const InventoryProvider = ({
     returnItemFromForge,
     removeItemFromForge,
     resetForge,
-    isItemInForge,
     canAddToForge,
-    getForgeSlotByOriginalIndex
+    getForgeSlotByOriginalIndex,
+    debugInventoryState
   }
 
   return (
