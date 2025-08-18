@@ -137,7 +137,7 @@ export const DebugButton = styled.button`
   font-size: 10px;
   cursor: pointer;
   z-index: 20;
-  
+
   &:hover {
     background: rgba(0, 0, 0, 0.9);
     border-color: #888;
@@ -156,7 +156,7 @@ export const CleanupButton = styled.button`
   font-size: 10px;
   cursor: pointer;
   z-index: 20;
-  
+
   &:hover {
     background: rgba(255, 165, 0, 0.9);
     border-color: #ffa500;

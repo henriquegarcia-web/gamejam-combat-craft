@@ -121,7 +121,7 @@ export const ForgeIndicator = styled.div`
   cursor: help;
 
   &:hover {
-    background-color: ${theme.colors.semantic.warningHover};
+    background-color: ${theme.colors.semantic.danger};
     transform: translate(-50%, -50%) scale(1.1);
   }
 `
