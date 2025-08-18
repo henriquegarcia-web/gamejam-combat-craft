@@ -5,7 +5,7 @@ import React, {
   useState,
   useEffect,
   useCallback,
-  useRef // 👈 1. Importar useRef
+  useRef
 } from 'react'
 
 import { toast } from 'react-toastify'
@@ -37,12 +37,10 @@ export const AuthContext = createContext<IAuthContextData>(
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [playerProfile, setPlayerProfile] = useState<IPlayer | null>(null)
   const [isAuthLoading, setIsAuthLoading] = useState(true)
-  // 👇 2. Trocar useState por useRef para o listener
   const unsubscribeRef = useRef<Unsubscribe | null>(null)
 
   const isPlayerLogged = useMemo(() => !!playerProfile, [playerProfile])
 
-  // 👇 3. Atualizar cleanupListener para usar a ref. Agora ele é estável.
   const cleanupListener = useCallback(() => {
     if (unsubscribeRef.current) {
       unsubscribeRef.current()
@@ -50,7 +48,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, [])
 
-  // 👇 4. A dependência de logout (cleanupListener) agora é estável, então logout também se torna estável.
   const logout = useCallback(() => {
     cleanupListener()
     localStorage.removeItem(TOKEN_KEY)
@@ -59,23 +56,33 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setPlayerProfile(null)
   }, [cleanupListener])
 
+  // 🆕 NOVA FUNÇÃO: gerencia a persistência da sessão e o listener
+  const persistSession = async (userId: string) => {
+    const token = crypto.randomUUID()
+    const exp = Date.now() + 4 * 60 * 60 * 1000 // 4 horas
+
+    localStorage.setItem(TOKEN_KEY, token)
+    localStorage.setItem(TOKEN_EXP_KEY, exp.toString())
+    localStorage.setItem(USER_KEY, userId)
+
+    cleanupListener()
+    const unsub = await playersService.getPlayerById(userId, (player) => {
+      if (player) {
+        setPlayerProfile(player)
+      } else {
+        logout()
+      }
+    })
+    unsubscribeRef.current = unsub
+  }
+
   // Inicialização: validar sessão e ativar listener do usuário
   useEffect(() => {
     const checkStoredSession = async () => {
-      const token = localStorage.getItem(TOKEN_KEY)
-      const exp = localStorage.getItem(TOKEN_EXP_KEY)
       const userId = localStorage.getItem(USER_KEY)
 
-      if (token && exp && userId) {
-        const unsub = await playersService.getPlayerById(userId, (player) => {
-          if (player) {
-            setPlayerProfile(player)
-          } else {
-            logout()
-          }
-        })
-        // 👇 5. Atribuir a função de unsubscribe à ref diretamente
-        unsubscribeRef.current = unsub
+      if (userId) {
+        await persistSession(userId)
       } else {
         logout()
       }
@@ -84,13 +91,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     checkStoredSession()
 
-    // 👇 6. A função de limpeza agora usa a cleanupListener estável
     return cleanupListener
-
-    // 👇 7. O useEffect agora tem dependências estáveis e será executado apenas uma vez.
   }, [logout, cleanupListener])
 
-  // Timeout da sessão (sem alterações, mas já se beneficia do logout estável)
+  // Timeout da sessão (sem alterações)
   useEffect(() => {
     if (!playerProfile) return
     const exp = localStorage.getItem(TOKEN_EXP_KEY)
@@ -111,6 +115,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return () => clearTimeout(timer)
   }, [playerProfile, logout])
 
+  // 🔄 LOGIN REFACTORADO: agora usa persistSession
   const login = async (data: PlayerLoginSchemaType) => {
     setIsAuthLoading(true)
     try {
@@ -125,20 +130,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         return false
       }
 
-      const token = crypto.randomUUID()
-      const exp = Date.now() + 4 * 60 * 60 * 1000 // 4 horas
-
-      localStorage.setItem(TOKEN_KEY, token)
-      localStorage.setItem(TOKEN_EXP_KEY, exp.toString())
-      localStorage.setItem(USER_KEY, user.id)
-
-      cleanupListener()
-      const unsub = await playersService.getPlayerById(user.id, (player) => {
-        if (player) setPlayerProfile(player)
-        else logout()
-      })
-      // 👇 8. Usar a ref também na função de login
-      unsubscribeRef.current = unsub
+      await persistSession(user.id)
 
       toast.success('Login realizado com sucesso! Seja bem-vindo.')
       return true
@@ -150,11 +142,18 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }
 
+  // 🔄 REGISTER REFACTORADO: cria o usuário e usa persistSession
   const register = async (data: PlayerRegisterSchemaType) => {
     setIsAuthLoading(true)
     try {
-      await playersService.registerPlayer(data)
-      await login({ username: data.username, password: data.password })
+      const user = await playersService.registerPlayer(data)
+      if (!user) {
+        toast.error('Erro ao criar conta.')
+        return false
+      }
+
+      await persistSession(user.id)
+
       toast.success('Conta criada com sucesso! Seja bem-vindo.')
       return true
     } catch (err: any) {

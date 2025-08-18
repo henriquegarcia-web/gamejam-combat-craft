@@ -10,10 +10,13 @@ import CombatView from './GameV1/views/Combat'
 import CommunityView from './GameV1/views/Community'
 import StoreView from './GameV1/views/Store'
 
+import LoadingPage from './LoadingPage'
+
 export {
   LandingPage,
   SignIn,
   SignUp,
+  LoadingPage,
   GameV1,
   CastleView,
   MapView,

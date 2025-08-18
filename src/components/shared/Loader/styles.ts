@@ -10,7 +10,7 @@ export const Loader = styled.span`
   animation: spin 0.9s linear infinite;
 
   svg {
-    /* color: ${theme.colors.text.brand}; */
+    color: ${theme.colors.text.brand};
     opacity: 0.45;
   }
 

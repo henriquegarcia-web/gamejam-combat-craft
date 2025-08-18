@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 
-import { LandingPage, SignIn, SignUp, GameV1 } from '@/screens'
+import { LandingPage, SignIn, SignUp, GameV1, LoadingPage } from '@/screens'
 import { useAuth } from '@/contexts/AuthProvider'
 import { Loader } from '@/components'
 
@@ -9,19 +9,7 @@ const AppRoutes = () => {
 
   // Enquanto o estado de autenticação estiver sendo verificado, mostra um loader.
   if (isAuthLoading) {
-    return (
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          height: '100vh',
-          backgroundColor: '#241a0e'
-        }}
-      >
-        <Loader />
-      </div>
-    )
+    return <LoadingPage />
   }
 
   return (
@@ -34,8 +22,22 @@ const AppRoutes = () => {
 
         {/* =============================================================== */}
 
-        <Route path="/sign-in" element={<SignIn />} />
-        <Route path="/sign-up" element={<SignUp />} />
+        <Route
+          path="/sign-in"
+          element={
+            <PublicRoute isAuthenticated={isPlayerLogged}>
+              <SignIn />
+            </PublicRoute>
+          }
+        />
+        <Route
+          path="/sign-up"
+          element={
+            <PublicRoute isAuthenticated={isPlayerLogged}>
+              <SignUp />
+            </PublicRoute>
+          }
+        />
 
         <Route
           path="/playground"
@@ -69,10 +71,10 @@ const PrivateRoute = ({ isAuthenticated, children }: RouteProps) => {
   return children
 }
 
-// const PublicRoute = ({ isAuthenticated, children }: RouteProps) => {
-//   if (isAuthenticated) {
-//     return <Navigate to="/" />
-//   }
+const PublicRoute = ({ isAuthenticated, children }: RouteProps) => {
+  if (isAuthenticated) {
+    return <Navigate to="/playground" />
+  }
 
-//   return children
-// }
+  return children
+}

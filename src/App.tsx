@@ -1,7 +1,11 @@
 import AppRoutes from '@/Routes'
 
 function App() {
-  return <div className='app'><AppRoutes /></div>
+  return (
+    <div className="app">
+      <AppRoutes />
+    </div>
+  )
 }
 
 export default App
